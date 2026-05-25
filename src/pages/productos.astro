@@ -693,7 +693,7 @@ const categories = [
 
 <style>
 	.products-page {
-		padding-top: 74px; /* Offset for sticky header */
+		padding-top: 88px; /* Offset for sticky header */
 		background-color: #050507;
 	}
 
@@ -1058,7 +1058,7 @@ const categories = [
 		will-change: transform;
 	}
 
-	.slider-slide {
+	:global(.slider-slide) {
 		flex: 0 0 100%;
 		width: 100%;
 		min-width: 100%;
@@ -1071,7 +1071,7 @@ const categories = [
 		box-sizing: border-box;
 	}
 
-	.slider-slide img {
+	:global(.slider-slide img) {
 		max-width: 100%;
 		max-height: 100%;
 		object-fit: contain;
