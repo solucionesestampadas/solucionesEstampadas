@@ -1,0 +1,284 @@
+---
+// Navigation.astro
+---
+
+<header class="header" id="main-header">
+	<div class="container">
+		<a href="/" class="logo" id="header-logo">
+			<span class="logo-icon"></span>
+			<span class="logo-text">Soluciones<span class="gradient-text">Estampadas</span></span>
+		</a>
+
+		<button class="mobile-toggle" aria-label="Toggle Navigation Menu" aria-controls="main-nav" aria-expanded="false" id="mobile-nav-toggle">
+			<span class="bar"></span>
+			<span class="bar"></span>
+			<span class="bar"></span>
+		</button>
+
+		<nav class="nav" id="main-nav" aria-label="Main Navigation">
+			<ul class="nav-list">
+				<li><a href="#inicio" class="nav-link active" id="nav-link-inicio">Inicio</a></li>
+				<li><a href="#servicios" class="nav-link" id="nav-link-servicios">Servicios</a></li>
+				<li><a href="#calidad" class="nav-link" id="nav-link-calidad">Calidad</a></li>
+				<li><a href="#contacto" class="nav-link" id="nav-link-contacto">Contacto</a></li>
+			</ul>
+			<div class="nav-cta">
+				<a href="#contacto" class="cta-button" id="nav-cta-btn">Presupuesto Gratis</a>
+			</div>
+		</nav>
+	</div>
+</header>
+
+<script>
+	const toggleBtn = document.getElementById('mobile-nav-toggle');
+	const nav = document.getElementById('main-nav');
+	const header = document.getElementById('main-header');
+
+	if (toggleBtn && nav) {
+		toggleBtn.addEventListener('click', () => {
+			const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+			toggleBtn.setAttribute('aria-expanded', (!isExpanded).toString());
+			nav.classList.toggle('nav-open');
+			toggleBtn.classList.toggle('active');
+		});
+
+		// Close menu when clicking nav link
+		const navLinks = nav.querySelectorAll('.nav-link, .cta-button');
+		navLinks.forEach(link => {
+			link.addEventListener('click', () => {
+				toggleBtn.setAttribute('aria-expanded', 'false');
+				nav.classList.remove('nav-open');
+				toggleBtn.classList.remove('active');
+			});
+		});
+	}
+
+	// Dynamic background opacity on scroll
+	window.addEventListener('scroll', () => {
+		if (header) {
+			if (window.scrollY > 50) {
+				header.classList.add('header-scrolled');
+			} else {
+				header.classList.remove('header-scrolled');
+			}
+		}
+	});
+</script>
+
+<style>
+	.header {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		z-index: 100;
+		background: transparent;
+		border-bottom: 1px solid transparent;
+		transition: var(--transition-smooth);
+		padding: 1.25rem 0;
+	}
+
+	.header-scrolled {
+		background: hsla(240, 10%, 4%, 0.75);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		border-bottom: 1px solid var(--border-color);
+		padding: 0.85rem 0;
+	}
+
+	.container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 1.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.logo {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		text-decoration: none;
+		font-family: var(--font-secondary);
+		font-weight: 700;
+		font-size: 1.25rem;
+		color: var(--text-primary);
+		transition: var(--transition-quick);
+	}
+
+	.logo:hover {
+		opacity: 0.9;
+	}
+
+	.logo-icon {
+		display: block;
+		width: 12px;
+		height: 12px;
+		background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+		border-radius: 3px;
+		box-shadow: 0 0 10px rgba(254, 180, 123, 0.4);
+		transform: rotate(45deg);
+	}
+
+	.logo-text {
+		letter-spacing: -0.02em;
+	}
+
+	.gradient-text {
+		background: linear-gradient(135deg, var(--accent-start), var(--accent-middle), var(--accent-end));
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		margin-left: 0.25rem;
+	}
+
+	.nav {
+		display: flex;
+		align-items: center;
+		gap: 2.5rem;
+	}
+
+	.nav-list {
+		display: flex;
+		list-style: none;
+		gap: 2rem;
+	}
+
+	.nav-link {
+		color: var(--text-secondary);
+		text-decoration: none;
+		font-size: 0.95rem;
+		font-weight: 500;
+		position: relative;
+		padding: 0.5rem 0;
+		transition: var(--transition-quick);
+	}
+
+	.nav-link:hover, .nav-link.active {
+		color: var(--text-primary);
+	}
+
+	/* Simple, beautiful hover underline animation */
+	.nav-link::after {
+		content: '';
+		position: absolute;
+		bottom: 0;
+		left: 50%;
+		width: 0;
+		height: 2px;
+		background: linear-gradient(to right, var(--accent-start), var(--accent-end));
+		transition: var(--transition-quick);
+		transform: translateX(-50%);
+	}
+
+	.nav-link:hover::after, .nav-link.active::after {
+		width: 100%;
+	}
+
+	.cta-button {
+		display: inline-block;
+		padding: 0.6rem 1.2rem;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--text-primary);
+		text-decoration: none;
+		border: 1px solid var(--border-color);
+		background: hsla(240, 10%, 12%, 0.5);
+		border-radius: 8px;
+		transition: var(--transition-smooth);
+		position: relative;
+		overflow: hidden;
+	}
+
+	.cta-button:hover {
+		border-color: var(--border-color-glow);
+		background: linear-gradient(135deg, rgba(255, 126, 95, 0.1), rgba(239, 68, 68, 0.1));
+		box-shadow: 0 0 20px rgba(255, 126, 95, 0.15);
+		transform: translateY(-1px);
+	}
+
+	/* Mobile Toggle Button styles */
+	.mobile-toggle {
+		display: none;
+		flex-direction: column;
+		gap: 5px;
+		background: none;
+		border: none;
+		cursor: pointer;
+		padding: 5px;
+		z-index: 110;
+	}
+
+	.mobile-toggle .bar {
+		display: block;
+		width: 22px;
+		height: 2px;
+		background-color: var(--text-primary);
+		border-radius: 2px;
+		transition: var(--transition-quick);
+	}
+
+	/* Responsive menu styling */
+	@media (max-width: 768px) {
+		.mobile-toggle {
+			display: flex;
+		}
+
+		.mobile-toggle.active .bar:nth-child(1) {
+			transform: translateY(7px) rotate(45deg);
+		}
+
+		.mobile-toggle.active .bar:nth-child(2) {
+			opacity: 0;
+		}
+
+		.mobile-toggle.active .bar:nth-child(3) {
+			transform: translateY(-7px) rotate(-45deg);
+		}
+
+		.nav {
+			position: fixed;
+			top: 0;
+			right: -100%;
+			width: 280px;
+			height: 100vh;
+			background: hsla(240, 10%, 5%, 0.98);
+			backdrop-filter: blur(20px);
+			-webkit-backdrop-filter: blur(20px);
+			border-left: 1px solid var(--border-color);
+			flex-direction: column;
+			align-items: flex-start;
+			justify-content: flex-start;
+			padding: 6rem 2rem 2rem 2rem;
+			gap: 3rem;
+			transition: var(--transition-smooth);
+			z-index: 105;
+		}
+
+		.nav.nav-open {
+			right: 0;
+		}
+
+		.nav-list {
+			flex-direction: column;
+			gap: 1.5rem;
+			width: 100%;
+		}
+
+		.nav-link {
+			font-size: 1.15rem;
+			display: block;
+			width: 100%;
+		}
+
+		.nav-cta {
+			width: 100%;
+		}
+
+		.cta-button {
+			width: 100%;
+			text-align: center;
+			padding: 0.8rem;
+		}
+	}
+</style>

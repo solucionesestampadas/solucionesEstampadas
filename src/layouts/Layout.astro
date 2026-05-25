@@ -1,0 +1,150 @@
+---
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { 
+	title = "Soluciones Estampadas | Personalización Textil & Merchandising Premium",
+	description = "Creamos estampaciones textiles de alta calidad con acabados profesionales. Serigrafía, vinilo, bordado y sublimación para empresas y marcas."
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		
+		<!-- SEO Best Practices -->
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+		
+		<!-- Google Fonts -->
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+	</head>
+	<body>
+		<div class="background-grid" aria-hidden="true"></div>
+		<div class="background-glow-1" aria-hidden="true"></div>
+		<div class="background-glow-2" aria-hidden="true"></div>
+		<slot />
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--font-primary: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+		--font-secondary: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+		
+		/* Brand Palette: Thermal Ink & High-end Stamping */
+		--bg-dark: hsl(240, 10%, 4%);
+		--bg-card: hsla(240, 10%, 8%, 0.65);
+		--bg-card-hover: hsla(240, 10%, 12%, 0.8);
+		
+		--text-primary: hsl(0, 0%, 98%);
+		--text-secondary: hsl(240, 5%, 70%);
+		--text-muted: hsl(240, 4%, 48%);
+		
+		--accent-start: #ff7e5f;
+		--accent-middle: #feb47b;
+		--accent-end: #ef4444;
+		--accent-glow: rgba(254, 180, 123, 0.15);
+		
+		--border-color: hsla(240, 5%, 20%, 0.4);
+		--border-color-glow: hsla(240, 5%, 35%, 0.8);
+		
+		--transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+		--transition-quick: all 0.2s ease;
+	}
+
+	*, *::before, *::after {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	html {
+		scroll-behavior: smooth;
+		color-scheme: dark;
+	}
+
+	body {
+		font-family: var(--font-primary);
+		background-color: var(--bg-dark);
+		color: var(--text-primary);
+		min-height: 100vh;
+		overflow-x: hidden;
+		position: relative;
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	/* Elegant background mesh and ambient glow lights */
+	.background-grid {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100vw;
+		height: 100vh;
+		z-index: -10;
+		background-image: 
+			linear-gradient(to right, hsla(240, 10%, 10%, 0.1) 1px, transparent 1px),
+			linear-gradient(to bottom, hsla(240, 10%, 10%, 0.1) 1px, transparent 1px);
+		background-size: 40px 40px;
+		mask-image: radial-gradient(circle at 50% 50%, black, transparent 80%);
+		pointer-events: none;
+	}
+
+	.background-glow-1 {
+		position: fixed;
+		top: -10%;
+		left: 15%;
+		width: 50vw;
+		height: 50vw;
+		z-index: -9;
+		background: radial-gradient(circle, hsla(16, 100%, 65%, 0.08) 0%, transparent 70%);
+		filter: blur(80px);
+		pointer-events: none;
+	}
+
+	.background-glow-2 {
+		position: fixed;
+		bottom: -10%;
+		right: 15%;
+		width: 50vw;
+		height: 50vw;
+		z-index: -9;
+		background: radial-gradient(circle, hsla(343, 100%, 60%, 0.05) 0%, transparent 70%);
+		filter: blur(100px);
+		pointer-events: none;
+	}
+
+	/* Scrollbar Styling */
+	::-webkit-scrollbar {
+		width: 10px;
+	}
+	::-webkit-scrollbar-track {
+		background: var(--bg-dark);
+	}
+	::-webkit-scrollbar-thumb {
+		background: hsl(240, 5%, 15%);
+		border-radius: 5px;
+		border: 2px solid var(--bg-dark);
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background: hsl(240, 5%, 25%);
+	}
+
+	/* Selection styling */
+	::selection {
+		background: var(--accent-start);
+		color: var(--bg-dark);
+	}
+</style>
