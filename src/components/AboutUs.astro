@@ -1,0 +1,383 @@
+---
+// AboutUs.astro
+---
+
+<section class="about-section" id="sobre-nosotros">
+	<div class="split-container">
+		<!-- Left Side: Pure CSS Premium Stamping Mesh with "Sobre Nosotros" Card Overlay -->
+		<div class="about-visual">
+			<div class="mesh-backdrop">
+				<div class="mesh-pattern"></div>
+				<div class="squeegee-glow"></div>
+				<div class="screen-frame">
+					<div class="screen-corner tl"></div>
+					<div class="screen-corner tr"></div>
+					<div class="screen-corner bl"></div>
+					<div class="screen-corner br"></div>
+				</div>
+				<!-- Overlaid elegant white text block matching the screenshot -->
+				<div class="sobre-nosotros-card">
+					<h2>Sobre Nosotros</h2>
+				</div>
+			</div>
+		</div>
+
+		<!-- Right Side: Quiénes Somos Exact Texts & Copy -->
+		<div class="about-content">
+			<h2 class="section-title">¿Quiénes Somos?</h2>
+			
+			<div class="content-body">
+				<p class="highlight-lead">
+					<span class="gold-text-bold">Soluciones Estampadas</span> en <span class="gold-text">España, desde 2017</span>, es una empresa dedicada a:
+				</p>
+				
+				<ul class="services-list">
+					<li>Estampación textil vía <span class="gold-text">Serigráfica</span>, sobre todo tipo de superficies.</li>
+					<li>Estampación textil vía <span class="gold-text">sublimación</span> en todo tipo y tamaño de formato.</li>
+					<li><span class="gold-text">Confección Textil</span> (camisetas, polos, sweaters, etc.)</li>
+				</ul>
+
+				<p class="paragraph-text">
+					Nos especializamos en <span class="white-text-bold">Diseño Gráfico, Diseño de Moda, Patronaje, Corte, Confección, Bordado y/o Estampado</span> de Camisetas, Sudaderas, Bolsas de tela, Mochilas y Uniformes de todo tipo.
+				</p>
+
+				<p class="paragraph-text">
+					Ofrecemos la modalidad de <span class="gold-text">Producto Terminado</span> para marcas nacientes o con experiencia.
+				</p>
+
+				<p class="paragraph-text accent-box">
+					Nuestros productos van direccionados desde <span class="gold-text-bold">AAA</span> (moda, calidad extrema, diferenciación con valores agregados, etc.) hasta <span class="gold-text-bold">B</span> (camisetas publicitarias, campañas, bolsas textiles, obligatoriedad de precios muy bajos, etc.)
+				</p>
+
+				<p class="urgent-notice">
+					Nuestro servicio es muy rápido y <span class="gold-text-bold">aceptamos trabajos urgentes</span>.
+				</p>
+
+				<p class="paragraph-text">
+					Somos especialistas exclusivos en estampación de camisetas publicitarias personalizadas para Clubes, Emprendedores, ONG, Restaurantes, Empresas, Colegios y Escuelas, Oficinas, Diseñadores, Eventos, Conciertos, Músicos, Particulares, Promociones y todo tipo de comercios.
+				</p>
+
+				<p class="paragraph-text">
+					Fabricamos y contamos con Camisetas, Bodys, Sudaderas, Polos, Delantales, Mochilas etc. masculinas, femeninas, niños, bebes, mascotas entre otros.
+				</p>
+
+				<p class="fitness-banner">
+					Diseñamos y fabricamos <span class="gold-text-bold">Ropa de Playa</span> y <span class="gold-text-bold">Ropa Fitness</span> (conforme a proyectos de emprendimiento de marca).
+				</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.about-section {
+		width: 100%;
+		background-color: #050507;
+		position: relative;
+		overflow: hidden;
+		border-bottom: 2px solid #1c1c22;
+	}
+
+	.split-container {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		min-height: 720px;
+	}
+
+	/* Left Side Visual Frame Stylings */
+	.about-visual {
+		position: relative;
+		background: #0d0d11;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 4rem 2rem;
+		overflow: hidden;
+		border-right: 1px solid #1c1c22;
+	}
+
+	.mesh-backdrop {
+		position: relative;
+		width: 100%;
+		max-width: 460px;
+		height: 380px;
+		background: linear-gradient(145deg, #131318, #07070a);
+		border-radius: 12px;
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+	}
+
+	/* CSS Silk-Screen Fine Polyester Mesh Representation */
+	.mesh-pattern {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		opacity: 0.15;
+		background-image: 
+			linear-gradient(to right, #e2a228 1px, transparent 1px),
+			linear-gradient(to bottom, #e2a228 1px, transparent 1px);
+		background-size: 4px 4px;
+		pointer-events: none;
+	}
+
+	/* Dynamic glowing paint squeegee streak */
+	.squeegee-glow {
+		position: absolute;
+		top: 25%;
+		left: -10%;
+		width: 120%;
+		height: 80px;
+		background: linear-gradient(135deg, rgba(226, 162, 40, 0.25), rgba(254, 180, 123, 0.05));
+		transform: rotate(-12deg);
+		filter: blur(15px);
+		animation: pulseStreak 4s ease-in-out infinite alternate;
+	}
+
+	/* Stamping Screen frame lines */
+	.screen-frame {
+		position: absolute;
+		top: 15px;
+		left: 15px;
+		right: 15px;
+		bottom: 15px;
+		border: 2px solid rgba(226, 162, 40, 0.35);
+		border-radius: 6px;
+		pointer-events: none;
+		box-shadow: inset 0 0 20px rgba(226, 162, 40, 0.08);
+	}
+
+	.screen-corner {
+		position: absolute;
+		width: 12px;
+		height: 12px;
+		border: 3px solid #e2a228;
+	}
+	.tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+	.tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+	.bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+	.br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+	/* Replicated White Card Overlay for "Sobre Nosotros" */
+	.sobre-nosotros-card {
+		background: #ffffff;
+		padding: 2.25rem 4.5rem;
+		border-radius: 4px;
+		box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 0 10px rgba(255, 255, 255, 0.05);
+		z-index: 10;
+		text-align: center;
+		transform: rotate(-1deg);
+		transition: transform 0.4s ease, box-shadow 0.4s ease;
+	}
+
+	.sobre-nosotros-card:hover {
+		transform: rotate(0deg) scale(1.03);
+		box-shadow: 0 25px 45px rgba(0, 0, 0, 0.8), 0 0 0 15px rgba(255, 255, 255, 0.1);
+	}
+
+	.sobre-nosotros-card h2 {
+		font-family: var(--font-primary);
+		font-size: 2.75rem;
+		font-weight: 800;
+		color: #050507;
+		margin: 0;
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+	}
+
+	/* Right Side Content Stylings */
+	.about-content {
+		background: #050507;
+		padding: 5rem 4rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.section-title {
+		font-family: var(--font-primary);
+		font-size: 2.75rem;
+		font-weight: 800;
+		color: #ffffff;
+		text-align: center;
+		margin-bottom: 3rem;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		position: relative;
+		display: inline-block;
+	}
+
+	.section-title::after {
+		content: '';
+		position: absolute;
+		bottom: -10px;
+		left: 25%;
+		width: 50%;
+		height: 3px;
+		background: #e2a228;
+		border-radius: 2px;
+	}
+
+	.content-body {
+		max-width: 580px;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		color: #cccccc;
+		font-family: var(--font-secondary);
+	}
+
+	.paragraph-text {
+		font-size: 0.95rem;
+		line-height: 1.6;
+		margin: 0;
+	}
+
+	.highlight-lead {
+		font-size: 1.15rem;
+		font-weight: 500;
+		line-height: 1.5;
+		color: #ffffff;
+		margin-bottom: 0.5rem;
+	}
+
+	/* Ordered list mimicking t-shirt services styling */
+	.services-list {
+		list-style: none;
+		padding: 0;
+		margin: 0.5rem 0 1.5rem 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		align-items: center;
+	}
+
+	.services-list li {
+		font-size: 1rem;
+		font-weight: 500;
+		color: #ffffff;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.services-list li::before {
+		content: '';
+		display: inline-block;
+		width: 6px;
+		height: 6px;
+		background-color: #e2a228;
+		border-radius: 50%;
+		box-shadow: 0 0 6px #e2a228;
+	}
+
+	/* Highlights */
+	.gold-text {
+		color: #e2a228;
+	}
+
+	.gold-text-bold {
+		color: #e2a228;
+		font-weight: 700;
+	}
+
+	.white-text-bold {
+		color: #ffffff;
+		font-weight: 600;
+	}
+
+	/* Styled Containers for screenshot boxes */
+	.accent-box {
+		background: rgba(226, 162, 40, 0.04);
+		border: 1px solid rgba(226, 162, 40, 0.15);
+		padding: 1.25rem;
+		border-radius: 8px;
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+	}
+
+	.urgent-notice {
+		font-size: 1.1rem;
+		font-weight: 600;
+		color: #ffffff;
+		padding: 0.75rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		margin: 0.5rem 0;
+	}
+
+	.fitness-banner {
+		font-size: 1rem;
+		font-weight: 500;
+		color: #ffffff;
+		background: linear-gradient(135deg, rgba(226, 162, 40, 0.1), rgba(254, 180, 123, 0.03));
+		border-left: 3px solid #e2a228;
+		padding: 1rem;
+		border-radius: 0 8px 8px 0;
+		text-align: left;
+		line-height: 1.5;
+	}
+
+	@keyframes pulseStreak {
+		0% {
+			transform: rotate(-12deg) translateY(-10px);
+			opacity: 0.2;
+		}
+		100% {
+			transform: rotate(-12deg) translateY(10px);
+			opacity: 0.35;
+		}
+	}
+
+	/* Responsive layouts */
+	@media (max-width: 992px) {
+		.split-container {
+			grid-template-columns: 1fr;
+		}
+
+		.about-visual {
+			border-right: none;
+			border-bottom: 1px solid #1c1c22;
+			padding: 6rem 2rem;
+		}
+
+		.about-content {
+			padding: 5rem 2rem;
+		}
+	}
+
+	@media (max-width: 576px) {
+		.sobre-nosotros-card {
+			padding: 1.5rem 2.5rem;
+		}
+
+		.sobre-nosotros-card h2 {
+			font-size: 2rem;
+		}
+
+		.section-title {
+			font-size: 2.2rem;
+		}
+
+		.highlight-lead {
+			font-size: 1rem;
+		}
+
+		.services-list li {
+			font-size: 0.9rem;
+			text-align: center;
+		}
+
+		.fitness-banner {
+			text-align: center;
+			border-left: none;
+			border-top: 3px solid #e2a228;
+			border-radius: 0 0 8px 8px;
+		}
+	}
+</style>
