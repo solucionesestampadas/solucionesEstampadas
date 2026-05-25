@@ -1,0 +1,1 @@
+los productos están ordenados alfabéticamente por lo tanto el primer producto deberá ser imgi_2_a455af_41aa45add2f04e7d8cad8e51fffed1df~mv2.jpg y el ultimo imgi_49_a455af_a99c3c854c9d4dccb01edad3f35c5fa4~mv2.jpg deberás cambiar los nombres de los archivos para que sean mas identificables a continuación las descripciones: 

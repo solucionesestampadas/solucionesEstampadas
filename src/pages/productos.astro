@@ -1,0 +1,1546 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Define the root path for products copied from clonar/Productos
+const productsRoot = path.join(process.cwd(), 'public', 'Productos');
+
+interface Product {
+	id: string;
+	name: string;
+	category: string;
+	categoryName: string;
+	description: string;
+	images: string[];
+	mainImage: string;
+	colorPalette?: string;
+}
+
+function getDynamicProducts(): Product[] {
+	const productsList: Product[] = [];
+	
+	// Map category folders to category slugs and display names
+	const categoryMapping: Record<string, { slug: string; name: string }> = {
+		"Productos en Camisetas": { slug: "camisetas", name: "Camisetas" },
+		"Productos en Camisetas tecnicas": { slug: "camisetas-tecnicas", name: "Camisetas Técnicas" },
+		"Productos en Gorras": { slug: "gorras", name: "Gorras" },
+		"Productos en Polos": { slug: "polos", name: "Polos" },
+		"Productos en Sudaderas": { slug: "sudaderas", name: "Sudaderas" },
+		"Productos en Laboral": { slug: "laboral", name: "Laboral" }
+	};
+
+	if (!fs.existsSync(productsRoot)) {
+		return [];
+	}
+
+	const catFolders = fs.readdirSync(productsRoot);
+
+	for (const catFolder of catFolders) {
+		const catPath = path.join(productsRoot, catFolder);
+		if (!fs.statSync(catPath).isDirectory()) continue;
+
+		if (catFolder in categoryMapping) {
+			const { slug: catSlug, name: catName } = categoryMapping[catFolder];
+
+			// Process category folders
+			if (catFolder === "Productos en Laboral") {
+				// Under Laboral, we have subdirectories Camisetas and Polos
+				const subcats = ["Camisetas", "Polos"];
+				for (const subcat of subcats) {
+					const subcatPath = path.join(catPath, subcat);
+					if (!fs.existsSync(subcatPath) || !fs.statSync(subcatPath).isDirectory()) continue;
+
+					const prodFolders = fs.readdirSync(subcatPath);
+					for (const prodFolder of prodFolders) {
+						const prodPath = path.join(subcatPath, prodFolder);
+						if (!fs.statSync(prodPath).isDirectory()) continue;
+
+						const cleanName = prodFolder.replace(/\s*\([^)]*\)/g, '').trim();
+						const displayName = `${cleanName} (${subcat === "Camisetas" ? "Camiseta" : "Polo"})`;
+						const prodSlug = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '-');
+						const prodId = `laboral-${prodSlug}`;
+						
+						// Read description from any .txt file in the folder
+						let description = "";
+						const files = fs.readdirSync(prodPath);
+						const txtFile = files.find(f => f.endsWith('.txt'));
+						if (txtFile) {
+							description = fs.readFileSync(path.join(prodPath, txtFile), 'utf-8').trim();
+						}
+
+						// Gather images and identify color palette
+						const images: string[] = [];
+						let colorPalette: string | undefined = undefined;
+						for (const file of files) {
+							if (file.endsWith('.txt') || file.toLowerCase().includes('guia visual')) continue;
+							const ext = path.extname(file).toLowerCase();
+							if (['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(ext)) {
+								const imagePath = `/Productos/Productos en Laboral/${subcat}/${prodFolder}/${file}`;
+								if (file.toLowerCase().includes('paleta')) {
+									colorPalette = imagePath;
+								} else {
+									images.push(imagePath);
+								}
+							}
+						}
+
+						if (images.length > 0) {
+							productsList.push({
+								id: prodId,
+								name: displayName,
+								category: catSlug,
+								categoryName: catName,
+								description,
+								images: images.sort(),
+								mainImage: images.sort()[0],
+								colorPalette
+							});
+						}
+					}
+				}
+			} else {
+				// Standard categories
+				const prodFolders = fs.readdirSync(catPath);
+				
+				// Read files in category folder to find category-level palettes
+				const catFiles = fs.readdirSync(catPath);
+				const categoryPalettes = catFiles.filter(f => f.toLowerCase().includes('paleta'));
+
+				for (const prodFolder of prodFolders) {
+					const prodPath = path.join(catPath, prodFolder);
+					if (!fs.statSync(prodPath).isDirectory()) continue;
+
+					const cleanName = prodFolder.replace(/\s*\([^)]*\)/g, '').trim();
+					const prodSlug = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '-');
+					const prodId = `${catSlug}-${prodSlug}`;
+
+					let description = "";
+					const files = fs.readdirSync(prodPath);
+					const txtFile = files.find(f => f.endsWith('.txt'));
+					if (txtFile) {
+						description = fs.readFileSync(path.join(prodPath, txtFile), 'utf-8').trim();
+					}
+
+					// Gather images and identify color palette
+					const images: string[] = [];
+					let colorPalette: string | undefined = undefined;
+					for (const file of files) {
+						if (file.endsWith('.txt') || file.toLowerCase().includes('guia visual')) continue;
+						const ext = path.extname(file).toLowerCase();
+						if (['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(ext)) {
+							const imagePath = `/Productos/${catFolder}/${prodFolder}/${file}`;
+							if (file.toLowerCase().includes('paleta')) {
+								colorPalette = imagePath;
+							} else {
+								images.push(imagePath);
+							}
+						}
+					}
+
+					// If no color palette inside folder, check parent folder categoryPalettes
+					if (!colorPalette && categoryPalettes.length > 0) {
+						const cleanNameLower = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '');
+						const matchingPalette = categoryPalettes.find(f => {
+							const fLower = f.toLowerCase().replace(/[^a-z0-9]/g, '');
+							return fLower.includes(cleanNameLower) || cleanNameLower.includes('mrt') && fLower.includes('mrt');
+						});
+						if (matchingPalette) {
+							colorPalette = `/Productos/${catFolder}/${matchingPalette}`;
+						}
+					}
+
+					if (images.length === 0 && cleanName === 'ROURO 240') {
+						images.push('/Productos/Productos en Productos/imgi_29_a455af_6f36b907ee0844ef8819c2d2df658930~mv2.jpg');
+						description = `ROURO 240\n#2 Men Polo\n\nPolo piqué de alta gama para hombre de manga corta, 100% algodón peinado preencogido con un gramaje superior de 240 g/m² que aporta mayor cuerpo, durabilidad and elegancia. Etiqueta TearAway. Perfecto para bordados de alta densidad y estampaciones premium. Disponible en múltiples colores y tallas.\n\nCaracterísticas\n\nTejido piqué de alto gramaje (240 g/m²).\n\nTapeta con dos botones reforzada.\n\nBocamanga y cuello en canalé premium.\n\nBotones a tono.\n\nAberturas laterales para comodidad y elegancia.`;
+					}
+
+					if (images.length > 0) {
+						productsList.push({
+							id: prodId,
+							name: cleanName,
+							category: catSlug,
+							categoryName: catName,
+							description,
+							images: images.sort(),
+							mainImage: images.sort()[0],
+							colorPalette
+						});
+					}
+				}
+			}
+		}
+	}
+	
+	// Sort products alphabetically by name to match the Wix order
+	return productsList.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+}
+
+const products = getDynamicProducts();
+
+const categories = [
+	{ id: 'all', name: 'Todos' },
+	{ id: 'camisetas', name: 'Camisetas' },
+	{ id: 'polos', name: 'Polos' },
+	{ id: 'sudaderas', name: 'Sudaderas' },
+	{ id: 'laboral', name: 'Laboral' },
+	{ id: 'camisetas-tecnicas', name: 'Camisetas Técnicas' },
+	{ id: 'gorras', name: 'Gorras' }
+];
+---
+
+<Layout title="Catálogo de Productos | Soluciones Estampadas" description="Explora nuestro catálogo completo de ropa personalizada: camisetas, polos, sudaderas, ropa laboral, deportiva y gorras.">
+	<Navigation />
+	
+	<main class="products-page">
+		<!-- Budget Request Banner -->
+		<section class="budget-banner" aria-label="Información de presupuesto">
+			<div class="container">
+				<div class="banner-box">
+					<div class="banner-icon">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+					</div>
+					<div class="banner-text">
+						<h2>¿Cómo realizar un pedido personalizado?</h2>
+						<p>
+							Para solicitar prendas personalizadas con tu logotipo, bordado o diseño, <strong>debes pedir un presupuesto</strong>. Al contactar, indícanos los <strong>modelos</strong> que te interesan y las cantidades estimadas.
+						</p>
+					</div>
+					<div class="banner-cta">
+						<a href="/#contacto" class="btn-primary">Pedir Presupuesto</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Catalog filtering & Grid -->
+		<section class="catalog-section">
+			<div class="container">
+				<!-- Category Tabs -->
+				<div class="tabs-container">
+					<div class="tabs-scroll flex-scroll">
+						{categories.map((cat, idx) => (
+							<button 
+								class={`tab-btn ${idx === 0 ? 'active' : ''}`} 
+								data-category={cat.id}
+								id={`tab-btn-${cat.id}`}
+							>
+								{cat.name}
+							</button>
+						))}
+					</div>
+				</div>
+
+				<!-- Product Grid -->
+				<div class="products-grid" id="catalog-products-grid">
+					{products.map((prod) => (
+						<article 
+							class="product-card" 
+							data-category={prod.category}
+							data-id={prod.id}
+							tabindex="0"
+						>
+							<div class="card-img-wrapper">
+								<img src={prod.mainImage} alt={prod.name} loading="lazy" class="card-img" />
+								<div class="card-overlay">
+									<span class="view-btn">Ver Detalles</span>
+								</div>
+							</div>
+							<div class="card-info">
+								<span class="product-category">{prod.categoryName}</span>
+								<h3 class="product-name">{prod.name}</h3>
+							</div>
+						</article>
+					))}
+				</div>
+				
+				<!-- Empty state if no products match -->
+				<div class="empty-state" id="catalog-empty-state">
+					<p>No se encontraron productos en esta categoría.</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- Product Detail Modal -->
+		<div class="modal-backdrop" id="product-detail-modal" aria-hidden="true" role="dialog">
+			<div class="modal-container">
+				<button class="modal-close-btn" id="modal-close-btn" aria-label="Cerrar modal">&times;</button>
+				
+				<div class="modal-grid">
+					<!-- Slider Gallery Side -->
+					<div class="modal-gallery">
+						<div class="slider-main">
+							<button class="slider-arrow prev" id="slider-prev-btn" aria-label="Anterior imagen">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+							</button>
+							
+							<div class="slider-track-container" id="modal-slider-container">
+								<div class="slider-track" id="modal-slider-track">
+									<!-- Slides will be injected dynamically by JS -->
+								</div>
+							</div>
+							
+							<button class="slider-arrow next" id="slider-next-btn" aria-label="Siguiente imagen">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+							</button>
+							
+							<!-- Lightbox button -->
+							<button class="btn-lightbox" id="btn-open-lightbox" aria-label="Ver en pantalla completa">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+							</button>
+						</div>
+						
+						<!-- Image counter indicator -->
+						<div class="slider-counter" id="modal-slider-counter">1 / 1</div>
+					</div>
+
+					<!-- Details Info Side -->
+					<div class="modal-details">
+						<span class="modal-category" id="modal-product-category">Categoría</span>
+						<h2 class="modal-title" id="modal-product-name">Nombre del Producto</h2>
+						
+						<div class="modal-desc-box">
+							<h4 class="details-subtitle">Características y Composición:</h4>
+							<div class="modal-description" id="modal-product-desc">
+								<!-- Description text -->
+							</div>
+						</div>
+
+						<!-- Color Palette Section -->
+						<div class="modal-palette-box" id="modal-product-palette-container" style="display: none;">
+							<h4 class="details-subtitle">Gama de Colores:</h4>
+							<div class="palette-img-wrapper">
+								<img src="" id="modal-product-palette-img" alt="Gama de colores" />
+							</div>
+						</div>
+
+						<div class="modal-actions">
+							<!-- Primary CTA: scrolls to contact form and autofills -->
+							<a href="" class="btn-primary flex-btn" id="modal-cta-budget">
+								<span>Solicitar Presupuesto</span>
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+							</a>
+							
+							<!-- Secondary CTA: WhatsApp direct request -->
+							<a href="" target="_blank" class="btn-whatsapp flex-btn" id="modal-cta-whatsapp">
+								<span>Pedir por WhatsApp</span>
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Lightbox Fullscreen View -->
+		<div class="lightbox-backdrop" id="fullscreen-lightbox" aria-hidden="true" role="dialog">
+			<!-- Close button -->
+			<button class="lightbox-close-btn" id="lightbox-close-btn" aria-label="Cerrar pantalla completa">&times;</button>
+			
+			<!-- Counter -->
+			<div class="lightbox-counter" id="lightbox-counter">1 / 1</div>
+			
+			<!-- Product name -->
+			<div class="lightbox-title-box">
+				<span class="lightbox-product-category" id="lightbox-product-category"></span>
+				<span class="lightbox-product-name" id="lightbox-product-name"></span>
+			</div>
+
+			<!-- Left arrow -->
+			<button class="lightbox-arrow prev" id="lightbox-prev-btn" aria-label="Imagen anterior">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+			</button>
+
+			<!-- Image display area - single image -->
+			<div class="lightbox-image-area" id="lightbox-image-area">
+				<img class="lightbox-main-img" id="lightbox-main-img" src="" alt="" />
+			</div>
+
+			<!-- Right arrow -->
+			<button class="lightbox-arrow next" id="lightbox-next-btn" aria-label="Imagen siguiente">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+			</button>
+		</div>
+
+		<!-- Catalog Data serialization -->
+		<div id="catalog-data" data-products={JSON.stringify(products)} style="display: none;"></div>
+	</main>
+
+	<Footer />
+</Layout>
+
+<script>
+	const catalogDataEl = document.getElementById('catalog-data');
+	const products = JSON.parse(catalogDataEl?.getAttribute('data-products') || '[]');
+
+	// --- 1. Client-Side Category Filtering ---
+	const tabs = document.querySelectorAll('.tab-btn');
+	const cards = document.querySelectorAll('.product-card');
+	const emptyState = document.getElementById('catalog-empty-state');
+
+	function filterCategory(catId: string) {
+		let visibleCount = 0;
+		tabs.forEach(tab => {
+			tab.classList.toggle('active', tab.getAttribute('data-category') === catId);
+		});
+		cards.forEach(card => {
+			const cardCat = card.getAttribute('data-category');
+			const htmlCard = card as HTMLElement;
+			if (catId === 'all' || cardCat === catId) {
+				htmlCard.style.display = 'block';
+				visibleCount++;
+			} else {
+				htmlCard.style.display = 'none';
+			}
+		});
+		if (emptyState) {
+			(emptyState as HTMLElement).style.display = visibleCount === 0 ? 'block' : 'none';
+		}
+	}
+
+	tabs.forEach(tab => {
+		tab.addEventListener('click', () => {
+			const catId = tab.getAttribute('data-category');
+			if (catId) {
+				filterCategory(catId);
+				const url = new URL(window.location.href);
+				if (catId === 'all') url.searchParams.delete('category');
+				else url.searchParams.set('category', catId);
+				window.history.pushState({}, '', url.toString());
+			}
+		});
+	});
+
+	const params = new URLSearchParams(window.location.search);
+	filterCategory(params.get('category') || 'all');
+
+	// --- 2. Product Detail Modal ---
+	interface Product {
+		id: string;
+		name: string;
+		category: string;
+		categoryName: string;
+		description: string;
+		images: string[];
+		mainImage: string;
+		colorPalette?: string;
+	}
+
+	const modal = document.getElementById('product-detail-modal') as HTMLElement;
+	const closeBtn = document.getElementById('modal-close-btn') as HTMLElement;
+	const mCategory = document.getElementById('modal-product-category') as HTMLElement;
+	const mName = document.getElementById('modal-product-name') as HTMLElement;
+	const mDesc = document.getElementById('modal-product-desc') as HTMLElement;
+	const mCtaBudget = document.getElementById('modal-cta-budget') as HTMLAnchorElement;
+	const mCtaWhatsapp = document.getElementById('modal-cta-whatsapp') as HTMLAnchorElement;
+	const prevBtn = document.getElementById('slider-prev-btn') as HTMLElement;
+	const nextBtn = document.getElementById('slider-next-btn') as HTMLElement;
+	const modalSliderTrack = document.getElementById('modal-slider-track') as HTMLElement;
+	const mPaletteContainer = document.getElementById('modal-product-palette-container') as HTMLElement;
+	const mPaletteImg = document.getElementById('modal-product-palette-img') as HTMLImageElement;
+	const openLightboxBtn = document.getElementById('btn-open-lightbox') as HTMLElement;
+	const modalCounter = document.getElementById('modal-slider-counter') as HTMLElement;
+
+	let activeProduct: Product | null = null;
+	let currentImageIndex = 0;
+
+	function openModal(productId: string) {
+		const product = products.find((p: Product) => p.id === productId);
+		if (!product) return;
+
+		activeProduct = product;
+		currentImageIndex = 0;
+
+		mCategory.textContent = product.categoryName;
+		mName.textContent = product.name;
+
+		if (product.description.trim()) {
+			mDesc.innerHTML = product.description
+				.split('\n')
+				.filter((line: string) => line.trim())
+				.map((line: string) => `<p>${line}</p>`)
+				.join('');
+		} else {
+			mDesc.innerHTML = `<p>Modelo premium ideal para personalización en alta calidad. Consultar colores y disponibilidad.</p>`;
+		}
+
+		mCtaBudget.href = `/#contacto?model=${encodeURIComponent(product.name)}`;
+		const waMsg = `Hola! Me gustaría solicitar un presupuesto de confección/estampado para el modelo: ${product.name}`;
+		mCtaWhatsapp.href = `https://wa.me/34655915113?text=${encodeURIComponent(waMsg)}`;
+
+		// Build modal slider
+		modalSliderTrack.innerHTML = '';
+		product.images.forEach((imgSrc: string, idx: number) => {
+			const slide = document.createElement('div');
+			slide.className = 'slider-slide';
+			const img = document.createElement('img');
+			img.src = imgSrc;
+			img.alt = `${product.name} - Variante ${idx + 1}`;
+			img.loading = idx === 0 ? 'eager' : 'lazy';
+			slide.appendChild(img);
+			modalSliderTrack.appendChild(slide);
+		});
+
+		// Palette
+		if (product.colorPalette) {
+			mPaletteImg.src = product.colorPalette;
+			mPaletteContainer.style.display = 'flex';
+		} else {
+			mPaletteImg.src = '';
+			mPaletteContainer.style.display = 'none';
+		}
+
+		updateModalSlider();
+		modal.style.display = 'flex';
+		modal.setAttribute('aria-hidden', 'false');
+		document.body.style.overflow = 'hidden';
+	}
+
+	function closeModal() {
+		modal.style.display = 'none';
+		modal.setAttribute('aria-hidden', 'true');
+		document.body.style.overflow = 'auto';
+	}
+
+	function updateModalSlider() {
+		if (!activeProduct || !activeProduct.images.length) return;
+		modalSliderTrack.style.transform = `translateX(-${currentImageIndex * 100}%)`;
+		// Update counter
+		if (modalCounter) {
+			modalCounter.textContent = `${currentImageIndex + 1} / ${activeProduct.images.length}`;
+		}
+		// Show/hide arrows only when multiple images
+		const multi = activeProduct.images.length > 1;
+		(prevBtn as HTMLElement).style.display = multi ? 'flex' : 'none';
+		(nextBtn as HTMLElement).style.display = multi ? 'flex' : 'none';
+	}
+
+	prevBtn.addEventListener('click', (e) => {
+		e.stopPropagation();
+		if (!activeProduct) return;
+		currentImageIndex = (currentImageIndex - 1 + activeProduct.images.length) % activeProduct.images.length;
+		updateModalSlider();
+	});
+
+	nextBtn.addEventListener('click', (e) => {
+		e.stopPropagation();
+		if (!activeProduct) return;
+		currentImageIndex = (currentImageIndex + 1) % activeProduct.images.length;
+		updateModalSlider();
+	});
+
+	// Modal swipe (mobile)
+	let mTouchStartX = 0;
+	const mSliderContainer = document.getElementById('modal-slider-container');
+	if (mSliderContainer) {
+		mSliderContainer.addEventListener('touchstart', (e) => {
+			mTouchStartX = (e as TouchEvent).changedTouches[0].screenX;
+		}, { passive: true });
+		mSliderContainer.addEventListener('touchend', (e) => {
+			const endX = (e as TouchEvent).changedTouches[0].screenX;
+			const diff = mTouchStartX - endX;
+			if (!activeProduct) return;
+			if (Math.abs(diff) > 50) {
+				currentImageIndex = diff > 0
+					? (currentImageIndex + 1) % activeProduct.images.length
+					: (currentImageIndex - 1 + activeProduct.images.length) % activeProduct.images.length;
+				updateModalSlider();
+			}
+		}, { passive: true });
+	}
+
+	// Card click -> open modal
+	cards.forEach(card => {
+		card.addEventListener('click', () => {
+			const pId = card.getAttribute('data-id');
+			if (pId) openModal(pId);
+		});
+		card.addEventListener('keydown', (e) => {
+			if ((e as KeyboardEvent).key === 'Enter') {
+				const pId = card.getAttribute('data-id');
+				if (pId) openModal(pId);
+			}
+		});
+	});
+
+	closeBtn.addEventListener('click', closeModal);
+	modal.addEventListener('click', (e) => {
+		if (e.target === modal) closeModal();
+	});
+
+	// Open lightbox from modal
+	openLightboxBtn.addEventListener('click', (e) => {
+		e.stopPropagation();
+		openLightbox(currentImageIndex);
+	});
+
+	// Double-click image to open lightbox
+	modalSliderTrack.addEventListener('dblclick', (e) => {
+		if ((e.target as HTMLElement).tagName === 'IMG') openLightbox(currentImageIndex);
+	});
+
+	// --- 3. Fullscreen Lightbox ---
+	const lightbox = document.getElementById('fullscreen-lightbox') as HTMLElement;
+	const lightboxClose = document.getElementById('lightbox-close-btn') as HTMLElement;
+	const lightboxPrev = document.getElementById('lightbox-prev-btn') as HTMLElement;
+	const lightboxNext = document.getElementById('lightbox-next-btn') as HTMLElement;
+	const lightboxMainImg = document.getElementById('lightbox-main-img') as HTMLImageElement;
+	const lightboxCounter = document.getElementById('lightbox-counter') as HTMLElement;
+	const lightboxCatEl = document.getElementById('lightbox-product-category') as HTMLElement;
+	const lightboxNameEl = document.getElementById('lightbox-product-name') as HTMLElement;
+
+	let lbIndex = 0;
+
+	function openLightbox(startIndex: number = 0) {
+		if (!activeProduct || !activeProduct.images.length) return;
+		lbIndex = startIndex;
+		updateLightboxImage();
+		lightbox.style.display = 'flex';
+		lightbox.setAttribute('aria-hidden', 'false');
+		document.body.style.overflow = 'hidden';
+	}
+
+	function closeLightbox() {
+		lightbox.style.display = 'none';
+		lightbox.setAttribute('aria-hidden', 'true');
+		if (modal.style.display !== 'flex') {
+			document.body.style.overflow = 'auto';
+		}
+	}
+
+	function updateLightboxImage() {
+		if (!activeProduct || !activeProduct.images.length) return;
+
+		// Fade transition
+		lightboxMainImg.style.opacity = '0';
+		setTimeout(() => {
+			lightboxMainImg.src = activeProduct!.images[lbIndex];
+			lightboxMainImg.alt = `${activeProduct!.name} - Variante ${lbIndex + 1}`;
+			lightboxMainImg.style.opacity = '1';
+		}, 120);
+
+		lightboxCounter.textContent = `${lbIndex + 1} / ${activeProduct.images.length}`;
+		lightboxCatEl.textContent = activeProduct.categoryName;
+		lightboxNameEl.textContent = activeProduct.name;
+
+		// Show/hide arrows if only 1 image
+		const showArrows = activeProduct.images.length > 1;
+		lightboxPrev.style.display = showArrows ? 'flex' : 'none';
+		lightboxNext.style.display = showArrows ? 'flex' : 'none';
+	}
+
+	function lbPrev() {
+		if (!activeProduct) return;
+		lbIndex = (lbIndex - 1 + activeProduct.images.length) % activeProduct.images.length;
+		currentImageIndex = lbIndex;
+		updateLightboxImage();
+		updateModalSlider();
+	}
+
+	function lbNext() {
+		if (!activeProduct) return;
+		lbIndex = (lbIndex + 1) % activeProduct.images.length;
+		currentImageIndex = lbIndex;
+		updateLightboxImage();
+		updateModalSlider();
+	}
+
+	lightboxPrev.addEventListener('click', (e) => { e.stopPropagation(); lbPrev(); });
+	lightboxNext.addEventListener('click', (e) => { e.stopPropagation(); lbNext(); });
+	lightboxClose.addEventListener('click', closeLightbox);
+
+	// Click backdrop to close
+	lightbox.addEventListener('click', (e) => {
+		const target = e.target as HTMLElement;
+		if (target === lightbox || target.id === 'lightbox-image-area') closeLightbox();
+	});
+
+	// Touch / swipe on lightbox
+	let lbTouchStartX = 0;
+	lightbox.addEventListener('touchstart', (e) => {
+		lbTouchStartX = (e as TouchEvent).changedTouches[0].screenX;
+	}, { passive: true });
+	lightbox.addEventListener('touchend', (e) => {
+		const endX = (e as TouchEvent).changedTouches[0].screenX;
+		const diff = lbTouchStartX - endX;
+		if (Math.abs(diff) > 50) {
+			diff > 0 ? lbNext() : lbPrev();
+		}
+	}, { passive: true });
+
+	// Keyboard navigation
+	document.addEventListener('keydown', (e) => {
+		if (lightbox.style.display === 'flex') {
+			if (e.key === 'Escape') closeLightbox();
+			else if (e.key === 'ArrowRight') lbNext();
+			else if (e.key === 'ArrowLeft') lbPrev();
+		} else if (modal.style.display === 'flex') {
+			if (e.key === 'Escape') closeModal();
+			else if (e.key === 'ArrowRight') {
+				if (!activeProduct) return;
+				currentImageIndex = (currentImageIndex + 1) % activeProduct.images.length;
+				updateModalSlider();
+			} else if (e.key === 'ArrowLeft') {
+				if (!activeProduct) return;
+				currentImageIndex = (currentImageIndex - 1 + activeProduct.images.length) % activeProduct.images.length;
+				updateModalSlider();
+			}
+		}
+	});
+</script>
+
+<style>
+	.products-page {
+		padding-top: 74px; /* Offset for sticky header */
+		background-color: #050507;
+	}
+
+	.container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 2rem;
+	}
+
+	/* --- Budget Request Banner --- */
+	.budget-banner {
+		padding: 3rem 0 1.5rem 0;
+	}
+
+	.banner-box {
+		background: linear-gradient(135deg, rgba(226, 162, 40, 0.08) 0%, rgba(254, 180, 123, 0.02) 100%);
+		border: 1px solid rgba(226, 162, 40, 0.25);
+		border-radius: 12px;
+		padding: 2.25rem;
+		display: flex;
+		align-items: center;
+		gap: 2rem;
+		box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 30px rgba(226, 162, 40, 0.05);
+	}
+
+	.banner-icon {
+		width: 54px;
+		height: 54px;
+		border-radius: 50%;
+		background: rgba(226, 162, 40, 0.12);
+		border: 1px solid rgba(226, 162, 40, 0.3);
+		color: var(--color-gold);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+
+	.banner-icon svg {
+		width: 28px;
+		height: 28px;
+	}
+
+	.banner-text {
+		flex-grow: 1;
+		color: var(--text-secondary);
+		font-family: var(--font-secondary);
+		line-height: 1.6;
+	}
+
+	.banner-text h2 {
+		font-family: var(--font-primary);
+		font-size: 1.4rem;
+		font-weight: 800;
+		color: #ffffff;
+		margin-bottom: 0.5rem;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+	}
+
+	.banner-text p {
+		font-size: 0.95rem;
+		margin: 0;
+	}
+
+	.banner-text strong {
+		color: #ffffff;
+		border-bottom: 1px dashed var(--color-gold);
+	}
+
+	/* --- Tab categories filtering --- */
+	.catalog-section {
+		padding: 1.5rem 0 6rem 0;
+	}
+
+	.tabs-container {
+		margin-bottom: 3rem;
+		border-bottom: 1px solid var(--border-color);
+		padding-bottom: 0.25rem;
+	}
+
+	.tabs-scroll {
+		display: flex;
+		gap: 1rem;
+		overflow-x: auto;
+		scrollbar-width: none; /* Firefox hide scroll */
+		-ms-overflow-style: none; /* IE hide scroll */
+		padding-bottom: 0.75rem;
+	}
+
+	.tabs-scroll::-webkit-scrollbar {
+		display: none; /* Chrome hide scroll */
+	}
+
+	.tab-btn {
+		background: none;
+		border: none;
+		color: var(--text-muted);
+		font-family: var(--font-primary);
+		font-size: 1rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		padding: 0.75rem 1.25rem;
+		cursor: pointer;
+		transition: var(--transition-quick);
+		border-radius: 6px;
+		white-space: nowrap;
+		flex-shrink: 0;
+	}
+
+	.tab-btn:hover {
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.03);
+	}
+
+	.tab-btn.active {
+		color: #0b0b0f;
+		background: var(--gold-gradient);
+		box-shadow: 0 4px 15px rgba(226, 162, 40, 0.25);
+	}
+
+	/* --- Product Grid --- */
+	.products-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		gap: 2rem;
+	}
+
+	.product-card {
+		background: var(--bg-card);
+		border: 1px solid var(--border-color);
+		border-radius: 12px;
+		overflow: hidden;
+		transition: var(--transition-smooth);
+		cursor: pointer;
+		outline: none;
+	}
+
+	.product-card:hover, .product-card:focus-within {
+		transform: translateY(-8px);
+		border-color: var(--border-color-glow);
+		box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(226, 162, 40, 0.05);
+	}
+
+	.card-img-wrapper {
+		position: relative;
+		width: 100%;
+		height: 260px;
+		background-color: #0e0e12;
+		overflow: hidden;
+	}
+
+	.card-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: var(--transition-smooth);
+	}
+
+	.product-card:hover .card-img {
+		transform: scale(1.05);
+	}
+
+	.card-overlay {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.4);
+		backdrop-filter: blur(4px);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		opacity: 0;
+		transition: var(--transition-quick);
+	}
+
+	.product-card:hover .card-overlay {
+		opacity: 1;
+	}
+
+	.view-btn {
+		background-color: #ffffff;
+		color: #050507;
+		padding: 0.75rem 1.5rem;
+		border-radius: 4px;
+		font-family: var(--font-primary);
+		font-weight: 800;
+		font-size: 0.85rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+	}
+
+	.card-info {
+		padding: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.product-category {
+		font-family: var(--font-secondary);
+		color: var(--color-gold);
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.product-name {
+		font-family: var(--font-primary);
+		color: #ffffff;
+		font-size: 1.15rem;
+		font-weight: 700;
+		margin: 0;
+		letter-spacing: 0.01em;
+	}
+
+	/* Empty state and generic helper styles */
+	.empty-state {
+		display: none;
+		text-align: center;
+		padding: 4rem 0;
+		color: var(--text-muted);
+		font-family: var(--font-secondary);
+		font-size: 1.1rem;
+	}
+
+	/* Button definitions */
+	.btn-primary {
+		display: inline-block;
+		background: var(--gold-gradient);
+		border: none;
+		border-radius: 6px;
+		padding: 0.85rem 1.75rem;
+		color: #050507;
+		font-family: var(--font-primary);
+		font-weight: 800;
+		font-size: 0.9rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		text-decoration: none;
+		cursor: pointer;
+		transition: var(--transition-smooth);
+		box-shadow: 0 4px 15px rgba(226, 162, 40, 0.2);
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.btn-primary:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 25px rgba(226, 162, 40, 0.4);
+		filter: brightness(1.08);
+	}
+
+	.btn-primary:active {
+		transform: translateY(0);
+	}
+
+	/* --- Product Detail Modal Backdrop --- */
+	.modal-backdrop {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100vw;
+		height: 100vh;
+		background-color: rgba(0, 0, 0, 0.85);
+		backdrop-filter: blur(8px);
+		z-index: 200;
+		display: none; /* Toggled by JS */
+		align-items: center;
+		justify-content: center;
+		padding: 2rem;
+		box-sizing: border-box;
+	}
+
+	.modal-container {
+		background-color: #0d0d12;
+		border: 1px solid var(--border-color-glow);
+		border-radius: 16px;
+		max-width: 980px;
+		width: 100%;
+		max-height: calc(100vh - 3rem);
+		overflow: hidden;
+		position: relative;
+		box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.modal-close-btn {
+		position: absolute;
+		top: 1.25rem;
+		right: 1.5rem;
+		background: none;
+		border: none;
+		color: var(--text-muted);
+		font-size: 2.25rem;
+		cursor: pointer;
+		transition: var(--transition-quick);
+		line-height: 1;
+		z-index: 10;
+	}
+
+	.modal-close-btn:hover {
+		color: #ffffff;
+	}
+
+	.modal-grid {
+		display: grid;
+		grid-template-columns: 1fr 1.1fr;
+		gap: 2.5rem;
+		align-items: start;
+		padding: 3rem 2.5rem 2.5rem 2.5rem;
+		overflow-y: auto;
+		max-height: calc(100vh - 3rem);
+		box-sizing: border-box;
+	}
+
+	/* --- Modal Image Gallery (Slider) --- */
+	.modal-gallery {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+
+	.slider-counter {
+		text-align: center;
+		font-family: var(--font-primary);
+		color: var(--text-muted);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+
+	.slider-main {
+		position: relative;
+		width: 100%;
+		height: 380px;
+		background-color: #08080a;
+		border-radius: 8px;
+		border: 1px solid var(--border-color);
+		overflow: hidden;
+	}
+
+	.slider-track-container {
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		position: relative;
+	}
+
+	.slider-track {
+		display: flex;
+		height: 100%;
+		width: 100%;
+		transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+		will-change: transform;
+	}
+
+	.slider-slide {
+		flex: 0 0 100%;
+		width: 100%;
+		min-width: 100%;
+		max-width: 100%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1rem;
+		box-sizing: border-box;
+	}
+
+	.slider-slide img {
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+	}
+
+	.slider-arrow {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		background: rgba(0, 0, 0, 0.5);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		color: #ffffff;
+		font-size: 2rem;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: var(--transition-quick);
+		line-height: 1;
+		z-index: 5;
+	}
+
+	.slider-arrow:hover {
+		background: var(--color-gold);
+		color: #050507;
+		box-shadow: 0 0 15px rgba(226, 162, 40, 0.4);
+	}
+
+	.slider-arrow.prev {
+		left: 1rem;
+		padding-right: 4px;
+	}
+
+	.slider-arrow.next {
+		right: 1rem;
+		padding-left: 4px;
+	}
+
+	.btn-lightbox {
+		position: absolute;
+		bottom: 1rem;
+		right: 1rem;
+		background: rgba(0, 0, 0, 0.6);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		color: #ffffff;
+		border-radius: 50%;
+		width: 36px;
+		height: 36px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: var(--transition-quick);
+		z-index: 5;
+	}
+
+	.btn-lightbox svg {
+		width: 16px;
+		height: 16px;
+	}
+
+	.btn-lightbox:hover {
+		background-color: var(--color-gold);
+		color: #050507;
+	}
+
+	/* Thumbnails styling */
+	.slider-thumbnails {
+		display: none; /* Hidden as per user request to only show one image and navigation arrows */
+		gap: 0.75rem;
+		overflow-x: auto;
+		padding: 0.25rem 0.25rem 0.75rem 0.25rem;
+	}
+
+	.thumb-btn {
+		width: 64px;
+		height: 64px;
+		border-radius: 6px;
+		border: 1px solid var(--border-color);
+		overflow: hidden;
+		background: #08080a;
+		padding: 2px;
+		cursor: pointer;
+		transition: var(--transition-quick);
+		flex-shrink: 0;
+		box-sizing: border-box;
+	}
+
+	.thumb-btn img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 4px;
+	}
+
+	.thumb-btn:hover {
+		border-color: rgba(226, 162, 40, 0.5);
+	}
+
+	.thumb-btn.active {
+		border-color: var(--color-gold);
+		box-shadow: 0 0 10px rgba(226, 162, 40, 0.25);
+		background-color: rgba(226, 162, 40, 0.08);
+	}
+
+	/* Scrollbar adjustments for thumbnails */
+	.scroll-thumbnails::-webkit-scrollbar {
+		height: 6px;
+	}
+	.scroll-thumbnails::-webkit-scrollbar-track {
+		background: #08080a;
+		border-radius: 3px;
+	}
+	.scroll-thumbnails::-webkit-scrollbar-thumb {
+		background: hsla(240, 5%, 25%, 0.8);
+		border-radius: 3px;
+	}
+
+	/* --- Modal Details Info Side --- */
+	.modal-details {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+
+	.modal-category {
+		font-family: var(--font-secondary);
+		color: var(--color-gold);
+		font-size: 0.8rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.modal-title {
+		font-family: var(--font-primary);
+		color: #ffffff;
+		font-size: 2.25rem;
+		font-weight: 800;
+		line-height: 1.15;
+		margin: 0;
+	}
+
+	.modal-desc-box {
+		background-color: rgba(255, 255, 255, 0.01);
+		border: 1px solid var(--border-color);
+		border-radius: 10px;
+		padding: 1.75rem;
+	}
+
+	.details-subtitle {
+		font-family: var(--font-primary);
+		color: #ffffff;
+		font-size: 0.95rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		margin-bottom: 0.75rem;
+	}
+
+	.modal-description {
+		font-family: var(--font-secondary);
+		color: var(--text-secondary);
+		font-size: 0.95rem;
+		line-height: 1.7;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.modal-description p {
+		margin: 0;
+	}
+
+	.modal-palette-box {
+		background-color: rgba(255, 255, 255, 0.01);
+		border: 1px solid var(--border-color);
+		border-radius: 10px;
+		padding: 1.25rem 1.75rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin-top: 0.5rem;
+	}
+
+	.palette-img-wrapper {
+		width: 100%;
+		display: flex;
+		justify-content: flex-start;
+		align-items: center;
+	}
+
+	.palette-img-wrapper img {
+		max-width: 100%;
+		max-height: 120px;
+		object-fit: contain;
+		border-radius: 6px;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		background-color: #08080a;
+		padding: 0.25rem;
+	}
+
+	/* Modal Action Buttons */
+	.modal-actions {
+		display: flex;
+		gap: 1.25rem;
+		margin-top: 1.5rem;
+	}
+
+	.flex-btn {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		padding: 0.9rem 1rem;
+	}
+
+	.flex-btn .icon {
+		width: 18px;
+		height: 18px;
+	}
+
+	.btn-whatsapp {
+		display: inline-block;
+		background: #25d366;
+		color: #ffffff;
+		border: none;
+		border-radius: 6px;
+		font-family: var(--font-primary);
+		font-weight: 800;
+		font-size: 0.9rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		text-decoration: none;
+		cursor: pointer;
+		transition: var(--transition-smooth);
+		box-shadow: 0 4px 15px rgba(37, 211, 102, 0.2);
+		text-align: center;
+	}
+
+	.btn-whatsapp:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 25px rgba(37, 211, 102, 0.4);
+		background-color: #20ba59;
+	}
+
+
+	/* --- Fullscreen Lightbox --- */
+	.lightbox-backdrop {
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		background: rgba(5, 5, 7, 0.97);
+		z-index: 400;
+		display: none; /* shown by JS as flex */
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+	}
+
+	.lightbox-close-btn {
+		position: absolute;
+		top: 1.25rem;
+		right: 1.5rem;
+		background: rgba(255,255,255,0.06);
+		border: 1px solid rgba(255,255,255,0.12);
+		color: rgba(255,255,255,0.8);
+		font-size: 2rem;
+		line-height: 1;
+		width: 46px;
+		height: 46px;
+		border-radius: 50%;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: var(--transition-quick);
+		z-index: 10;
+	}
+
+	.lightbox-close-btn:hover {
+		background: rgba(255,255,255,0.15);
+		color: #fff;
+		transform: scale(1.1);
+	}
+
+	.lightbox-counter {
+		position: absolute;
+		top: 1.4rem;
+		left: 50%;
+		transform: translateX(-50%);
+		font-family: var(--font-primary);
+		color: rgba(255,255,255,0.6);
+		font-size: 0.9rem;
+		font-weight: 700;
+		background: rgba(255,255,255,0.05);
+		padding: 0.3rem 0.85rem;
+		border-radius: 20px;
+		border: 1px solid rgba(255,255,255,0.08);
+		z-index: 10;
+		letter-spacing: 0.04em;
+	}
+
+	.lightbox-title-box {
+		position: absolute;
+		bottom: 1.5rem;
+		left: 1.75rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+		z-index: 10;
+		pointer-events: none;
+	}
+
+	.lightbox-product-category {
+		font-family: var(--font-secondary);
+		color: var(--color-gold);
+		font-size: 0.7rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+
+	.lightbox-product-name {
+		font-family: var(--font-primary);
+		color: #ffffff;
+		font-size: 1rem;
+		font-weight: 800;
+		letter-spacing: 0.01em;
+		text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+	}
+
+	/* The central image area */
+	.lightbox-image-area {
+		width: 100%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 5rem 6rem 4rem;
+		box-sizing: border-box;
+	}
+
+	.lightbox-main-img {
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+		border-radius: 6px;
+		box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+		user-select: none;
+		transition: opacity 0.12s ease;
+	}
+
+	/* Navigation arrows */
+	.lightbox-arrow {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		background: rgba(13, 13, 18, 0.75);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		color: rgba(255, 255, 255, 0.85);
+		width: 54px;
+		height: 54px;
+		border-radius: 50%;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: var(--transition-smooth);
+		z-index: 20;
+		box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+		backdrop-filter: blur(4px);
+	}
+
+	.lightbox-arrow svg {
+		width: 22px;
+		height: 22px;
+	}
+
+	.lightbox-arrow:hover {
+		background: var(--color-gold);
+		color: #050507;
+		border-color: var(--color-gold);
+		box-shadow: 0 0 20px rgba(226, 162, 40, 0.5);
+		transform: translateY(-50%) scale(1.05);
+	}
+
+	.lightbox-arrow.prev {
+		left: 1.5rem;
+	}
+
+	.lightbox-arrow.next {
+		right: 1.5rem;
+	}
+
+	@media (max-width: 768px) {
+		.lightbox-arrow {
+			width: 42px;
+			height: 42px;
+		}
+		.lightbox-arrow.prev { left: 0.75rem; }
+		.lightbox-arrow.next { right: 0.75rem; }
+		.lightbox-image-area { padding: 4rem 3.5rem 3rem; }
+		.lightbox-title-box { left: 1rem; bottom: 1rem; }
+	}
+
+
+	/* Responsive layouts */
+	@media (max-width: 992px) {
+		.banner-box {
+			flex-direction: column;
+			text-align: center;
+			gap: 1.5rem;
+		}
+
+		.banner-cta {
+			width: 100%;
+		}
+
+		.banner-cta a {
+			display: block;
+			width: 100%;
+		}
+
+		.modal-grid {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+			padding: 2rem 1.5rem 1.5rem 1.5rem;
+		}
+	}
+
+	@media (max-width: 576px) {
+		.budget-banner {
+			padding: 2rem 0 1rem 0;
+		}
+
+		.banner-box {
+			padding: 1.5rem;
+		}
+
+		.banner-text h2 {
+			font-size: 1.25rem;
+		}
+
+		.banner-text p {
+			font-size: 0.9rem;
+		}
+
+		.modal-title {
+			font-size: 1.8rem;
+		}
+
+		.modal-actions {
+			flex-direction: column;
+			gap: 1rem;
+		}
+
+		.slider-main {
+			height: 280px;
+		}
+		
+		.tab-btn {
+			font-size: 0.9rem;
+			padding: 0.6rem 1rem;
+		}
+	}
+</style>

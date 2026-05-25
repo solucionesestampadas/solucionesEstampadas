@@ -1,0 +1,164 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout title="Política de Privacidad | Soluciones Estampadas" description="Política de privacidad y protección de datos personales de Soluciones Estampadas.">
+	<Navigation />
+	<main class="legal-page">
+		<div class="container">
+			<article class="legal-card">
+				<h1 class="legal-title">Política de Privacidad</h1>
+				<div class="legal-content">
+					<p>
+						Recibimos, recopilamos y almacenamos cualquier información que ingrese en nuestro sitio web o nos proporciones de otra manera. Además, recogemos la dirección de protocolo de Internet (IP) utilizada para conectar tu computadora a Internet; datos de inicio de sesión, dirección de correo electrónico, contraseña, información de la computadora y la conexión y el historial de compras.
+					</p>
+					<p>
+						Podemos usar herramientas de software para medir y recopilar información de la sesión, incluidos los tiempos de respuesta de la página, la duración de las visitas a determinadas páginas, la información de interacción de la página y los métodos utilizados para navegar fuera de la página. También recopilamos información de identificación personal (incluido nombres, correo electrónico, contraseña, comunicaciones), detalles de pago (incluida la información de la tarjeta de crédito), comentarios, sugerencias, reseñas de productos, recomendaciones y perfil personal.
+					</p>
+
+					<h2>¿Qué información se recolecta y cómo se hace?</h2>
+					<p>
+						Cuando realizas una transacción en nuestra página web, como parte del proceso, recopilamos información personal que nos proporcionas, como tu nombre, dirección física y dirección de correo electrónico. Tu información personal será utilizada solo para los motivos específicos indicados anteriormente.
+					</p>
+
+					<h2>¿Por qué se recopila la información?</h2>
+					<p>
+						Recopilamos dicha información personal y no personal para los siguientes propósitos:
+					</p>
+					<ul>
+						<li>Para proporcionar y operar los servicios;</li>
+						<li>Para proporcionar a nuestros usuarios asistencia continua al cliente y soporte técnico;</li>
+						<li>Para poder contactar a nuestros visitantes y usuarios con avisos generales y personalizados relacionados con el servicio y mensajes promocionales;</li>
+						<li>Para crear datos estadísticos agregados y otra información no personal agregada o deducida, que nosotros o nuestros socios comerciales podamos utilizar para proporcionar y mejorar nuestros servicios respectivos;</li>
+						<li>Para cumplir con las leyes y regulaciones aplicables.</li>
+					</ul>
+
+					<h2>¿Cómo almacenamos, usamos, compartimos y divulgamos la información?</h2>
+					<p>
+						Nuestra empresa está alojada en servidores web seguros y protegidos. Los datos recopilados se almacenan a través del almacenamiento de bases de datos y aplicaciones generales en servidores seguros detrás de un firewall para garantizar la seguridad de su información.
+					</p>
+					<p>
+						Todas las pasarelas de pago directo utilizadas por nuestra compañía se adhieren a los estándares establecidos por PCI-DSS administrados por el PCI Security Standards Council, que es un esfuerzo conjunto de marcas como Visa, MasterCard, American Express y Discover. Los requisitos de PCI-DSS ayudan a garantizar el manejo seguro de la información de la tarjeta de crédito por parte de nuestra tienda y sus proveedores de servicios.
+					</p>
+
+					<h2>¿Cómo nos comunicamos con los visitantes?</h2>
+					<p>
+						Podemos comunicarnos contigo para notificarte sobre tu cuenta, para solucionar problemas con tu cuenta, resolver una disputa, cobrar tarifas o dinero adeudado, para sondear tus opiniones a través de encuestas o cuestionarios, para enviar actualizaciones sobre nuestra empresa, o cuando sea necesario para contactarte para hacer cumplir nuestro Acuerdo de usuario, las leyes nacionales aplicables y cualquier acuerdo que podamos tener contigo. A estos efectos, podemos comunicarnos contigo por correo electrónico, teléfono, mensajes de texto y correo postal.
+					</p>
+
+					<h2>¿Cómo pueden retirar su consentimiento?</h2>
+					<p>
+						Si no deseas que procesemos tus datos, por favor contáctanos enviando un correo electrónico a la siguiente dirección:
+						<a href="mailto:soluciones-estampadas@outlook.com" class="gold-link">soluciones-estampadas@outlook.com</a>
+					</p>
+
+					<h2>Actualizaciones de la política de privacidad</h2>
+					<p>
+						Nos reservamos el derecho de modificar esta política de privacidad en cualquier momento, por lo tanto, revísala con frecuencia. Los cambios y aclaraciones tendrán efecto inmediatamente después de su publicación en la página web. Si realizamos cambios sustanciales a esta política, te notificaremos que se ha actualizado, para que sepas qué información recopilamos, cómo la usamos y en qué circunstancias, si corresponde, usamos o divulgamos la información.
+					</p>
+
+					<h2>Preguntas e información de contacto</h2>
+					<p>
+						Si deseas acceder, corregir, modificar o eliminar cualquier información personal que tengamos sobre ti, estás invitado a contactarnos enviando un correo a:
+						<a href="mailto:soluciones-estampadas@outlook.com" class="gold-link">soluciones-estampadas@outlook.com</a>
+					</p>
+				</div>
+			</article>
+		</div>
+	</main>
+	<Footer />
+</Layout>
+
+<style>
+	.legal-page {
+		padding: 10rem 0 6rem 0;
+		background-color: #050507;
+	}
+
+	.container {
+		max-width: 800px;
+		margin: 0 auto;
+		padding: 0 2rem;
+	}
+
+	.legal-card {
+		background: var(--bg-card);
+		border: 1px solid var(--border-color);
+		border-radius: 12px;
+		padding: 4rem 3rem;
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+	}
+
+	.legal-title {
+		font-family: var(--font-primary);
+		font-size: 2.5rem;
+		font-weight: 800;
+		color: #ffffff;
+		margin-bottom: 2.5rem;
+		border-bottom: 2px solid var(--border-color);
+		padding-bottom: 1rem;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+	}
+
+	.legal-content {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		font-family: var(--font-secondary);
+		color: var(--text-secondary);
+		line-height: 1.8;
+		font-size: 1rem;
+	}
+
+	.legal-content h2 {
+		font-family: var(--font-primary);
+		font-size: 1.4rem;
+		color: #ffffff;
+		margin-top: 1.5rem;
+		font-weight: 700;
+	}
+
+	.legal-content p {
+		margin: 0;
+	}
+
+	.legal-content ul {
+		padding-left: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.legal-content li {
+		color: var(--text-secondary);
+	}
+
+	.gold-link {
+		color: var(--color-gold);
+		text-decoration: none;
+		font-weight: 600;
+		transition: var(--transition-quick);
+	}
+
+	.gold-link:hover {
+		color: var(--color-gold-hover);
+		text-decoration: underline;
+	}
+
+	@media (max-width: 768px) {
+		.legal-page {
+			padding: 8rem 0 4rem 0;
+		}
+
+		.legal-card {
+			padding: 2.5rem 1.5rem;
+		}
+
+		.legal-title {
+			font-size: 2rem;
+		}
+	}
+</style>

@@ -1,0 +1,305 @@
+---
+// Services.astro
+const imgServ1 = "/images/inicio/Recursos/imagen servicios 1.avif";
+const imgServ2 = "/images/inicio/Recursos/imagen servicios 2.avif";
+const imgServ3 = "/images/inicio/Recursos/imagen servicios 3.avif";
+---
+
+<section class="services-section" id="servicios">
+	<div class="container">
+		<div class="section-header">
+			<h2 class="section-title">Nuestros Servicios</h2>
+			<p class="section-subtitle">
+				Ofrecemos soluciones integrales de estampación, diseño y confección con acabados premium y máxima rapidez.
+			</p>
+		</div>
+
+		<div class="services-grid">
+			<!-- Card 1: Estampación Serigráfica -->
+			<div class="service-card">
+				<div class="card-image-box">
+					<img src={imgServ1} alt="Taller de Estampación Serigráfica" class="card-service-img" />
+					<div class="card-image-overlay"></div>
+				</div>
+				<div class="card-body">
+					<div class="icon-wrapper">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6v6l4 2"></path></svg>
+					</div>
+					<h3 class="card-title">Estampación Textil</h3>
+					<p class="card-desc">
+						Estampamos todo tipo de superficies textiles utilizando técnicas avanzadas de alta durabilidad:
+					</p>
+					<ul class="card-tags">
+						<li>Serigrafía</li>
+						<li>Sublimación</li>
+						<li>DTF de Alta Definición</li>
+					</ul>
+				</div>
+			</div>
+
+			<!-- Card 2: Fabricación de Producto Terminado -->
+			<div class="service-card">
+				<div class="card-image-box">
+					<img src={imgServ2} alt="Línea de confección y corte textil" class="card-service-img" />
+					<div class="card-image-overlay"></div>
+				</div>
+				<div class="card-body">
+					<div class="icon-wrapper">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+					</div>
+					<h3 class="card-title">Producto Terminado</h3>
+					<p class="card-desc">
+						Desarrollamos proyectos textiles desde cero. Nos encargamos de todo el proceso de fabricación a medida:
+					</p>
+					<ul class="card-tags">
+						<li>Patronaje y Corte</li>
+						<li>Confección a Medida</li>
+						<li>Bordado y Acabados</li>
+					</ul>
+				</div>
+			</div>
+
+			<!-- Card 3: Fitness & Playa -->
+			<div class="service-card">
+				<div class="card-image-box">
+					<img src={imgServ3} alt="Ropa deportiva y prendas fitness" class="card-service-img" />
+					<div class="card-image-overlay"></div>
+				</div>
+				<div class="card-body">
+					<div class="icon-wrapper">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+					</div>
+					<h3 class="card-title">Fitness y Playa</h3>
+					<p class="card-desc">
+						Fabricamos prendas técnicas y de verano con tejidos adaptables, transpirables y de rápido secado:
+					</p>
+					<ul class="card-tags">
+						<li>Ropa Fitness</li>
+						<li>Bañadores</li>
+						<li>Bikinis y Ropa de Playa</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.services-section {
+		background-color: #08080c;
+		padding: 6rem 0;
+		border-bottom: 2px solid #1c1c22;
+		position: relative;
+	}
+
+	.container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 2rem;
+	}
+
+	.section-header {
+		text-align: center;
+		margin-bottom: 4rem;
+	}
+
+	.section-title {
+		font-family: var(--font-primary);
+		font-size: 2.75rem;
+		font-weight: 800;
+		color: #ffffff;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		margin-bottom: 1rem;
+		position: relative;
+		display: inline-block;
+	}
+
+	.section-title::after {
+		content: '';
+		position: absolute;
+		bottom: -8px;
+		left: 25%;
+		width: 50%;
+		height: 3px;
+		background: var(--color-gold);
+		border-radius: 2px;
+	}
+
+	.section-subtitle {
+		font-family: var(--font-secondary);
+		color: var(--text-secondary);
+		font-size: 1.05rem;
+		max-width: 600px;
+		margin: 1.5rem auto 0 auto;
+		line-height: 1.6;
+	}
+
+	.services-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		gap: 2rem;
+	}
+
+	/* Card glassmorphism styling with image headers */
+	.service-card {
+		background: var(--bg-card);
+		border: 1px solid var(--border-color);
+		border-radius: 12px;
+		overflow: hidden;
+		transition: var(--transition-smooth);
+		position: relative;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.service-card::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 3px;
+		background: var(--gold-gradient);
+		opacity: 0;
+		transition: var(--transition-quick);
+		z-index: 10;
+	}
+
+	/* Top image box styling */
+	.card-image-box {
+		width: 100%;
+		height: 180px;
+		overflow: hidden;
+		position: relative;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.card-service-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: var(--transition-smooth);
+	}
+
+	.card-image-overlay {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(to bottom, rgba(11, 11, 15, 0.2) 0%, rgba(11, 11, 15, 0.65) 100%);
+	}
+
+	.service-card:hover .card-service-img {
+		transform: scale(1.05);
+	}
+
+	/* Card content body styling */
+	.card-body {
+		padding: 2rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		flex-grow: 1;
+		position: relative;
+		z-index: 2;
+	}
+
+	.service-card:hover {
+		transform: translateY(-8px);
+		border-color: var(--border-color-glow);
+		background: var(--bg-card-hover);
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 25px rgba(226, 162, 40, 0.05);
+	}
+
+	.service-card:hover::before {
+		opacity: 1;
+	}
+
+	.icon-wrapper {
+		width: 50px;
+		height: 50px;
+		border-radius: 50%;
+		background: rgba(226, 162, 40, 0.08);
+		border: 1px solid rgba(226, 162, 40, 0.15);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--color-gold);
+		margin-top: -3.25rem; /* pull icon wrapper up into the image area overlapping nicely */
+		margin-bottom: 1.25rem;
+		transition: var(--transition-smooth);
+		box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+		position: relative;
+		z-index: 5;
+	}
+
+	.service-card:hover .icon-wrapper {
+		background: var(--color-gold);
+		color: #0b0b0f;
+		transform: scale(1.08) rotate(5deg);
+		box-shadow: 0 0 15px var(--color-gold-glow);
+	}
+
+	.icon {
+		width: 22px;
+		height: 22px;
+	}
+
+	.card-title {
+		font-family: var(--font-primary);
+		font-size: 1.25rem;
+		font-weight: 700;
+		color: #ffffff;
+		margin-bottom: 0.75rem;
+		letter-spacing: 0.02em;
+	}
+
+	.card-desc {
+		font-family: var(--font-secondary);
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+		line-height: 1.6;
+		margin-bottom: 1.5rem;
+	}
+
+	.card-tags {
+		list-style: none;
+		padding: 0;
+		margin: auto 0 0 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		width: 100%;
+	}
+
+	.card-tags li {
+		font-family: var(--font-secondary);
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.02);
+		border: 1px solid rgba(255, 255, 255, 0.04);
+		padding: 0.35rem;
+		border-radius: 6px;
+		transition: var(--transition-quick);
+	}
+
+	.service-card:hover .card-tags li {
+		background: rgba(226, 162, 40, 0.03);
+		border-color: rgba(226, 162, 40, 0.12);
+		color: var(--color-gold);
+	}
+
+	@media (max-width: 768px) {
+		.services-section {
+			padding: 4rem 0;
+		}
+
+		.section-title {
+			font-size: 2.2rem;
+		}
+	}
+</style>

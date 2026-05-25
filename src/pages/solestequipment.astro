@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+import SolEstEquipmentComponent from '../components/SolEstEquipment.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout title="SolEst Equipment | Equipaciones Deportivas Personalizadas" description="Crea tus equipaciones deportivas personalizadas desde cero con SolEst Equipment. Camisetas técnicas, pantalones y chándales para fútbol, baloncesto y running.">
+	<Navigation />
+	<main class="solest-page">
+		<SolEstEquipmentComponent />
+	</main>
+	<Footer />
+</Layout>
+
+<style>
+	.solest-page {
+		padding-top: 74px; /* Offset for sticky header */
+		background-color: #030305;
+		width: 100%;
+	}
+</style>

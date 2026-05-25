@@ -1,0 +1,11 @@
+
+Declaración de accesibilidad
+Soluciones Estampadas se compromete a proporcionar un sitio web que sea accesible para la mayor audiencia posible, independientemente de las circunstancias y la capacidad. Nuestro objetivo es adherirnos lo más posible a las Pautas de accesibilidad para el contenido web (WCAG 2.0, Nivel AA), publicadas por el World Wide Web Consortium (W3C). Estas pautas explican cómo hacer que el contenido web sea más accesible para las personas con discapacidad. El cumplimiento de estas pautas ayudará a que la web sea más fácil de usar para todos. Si bien Soluciones Estampadas se esfuerza por cumplir con las pautas y estándares de accesibilidad, no siempre es posible hacerlo en todas las áreas de la página web y actualmente estamos trabajando para lograrlo. Ten en cuenta que debido a la naturaleza dinámica de la página web, ocasionalmente pueden ocurrir inconvenientes menores, ya que se actualiza con regularidad. Continuamente estamos buscando soluciones que lleven a todas las áreas del sitio al mismo nivel de accesibilidad web general.
+
+Si tienes algún comentario o sugerencia relacionada con la mejora de la accesibilidad de nuestro sitio, no dudes en contactar a nuestro coordinador de accesibilidad Román al email:
+
+soluciones-estampadas@outlook.com.
+
+ 
+
+Tus comentarios nos ayudarán a hacer las mejoras.

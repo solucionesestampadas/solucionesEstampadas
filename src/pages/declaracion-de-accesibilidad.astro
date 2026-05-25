@@ -1,0 +1,138 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout title="Declaración de Accesibilidad | Soluciones Estampadas" description="Declaración de accesibilidad web (WCAG 2.0 Nivel AA) de Soluciones Estampadas.">
+	<Navigation />
+	<main class="legal-page">
+		<div class="container">
+			<article class="legal-card">
+				<h1 class="legal-title">Declaración de Accesibilidad</h1>
+				<div class="legal-content">
+					<p>
+						Soluciones Estampadas se compromete a proporcionar un sitio web que sea accesible para la mayor audiencia posible, independientemente de las circunstancias y la capacidad.
+					</p>
+					<p>
+						Nuestro objetivo es adherirnos lo más posible a las Pautas de accesibilidad para el contenido web (<strong>WCAG 2.0, Nivel AA</strong>), publicadas por el World Wide Web Consortium (W3C). Estas pautas explican cómo hacer que el contenido web sea más accesible para las personas con discapacidad. El cumplimiento de estas pautas ayudará a que la web sea más fácil de usar para todos.
+					</p>
+					<p>
+						Si bien Soluciones Estampadas se esfuerza por cumplir con las pautas y estándares de accesibilidad, no siempre es posible hacerlo en todas las áreas de la página web y actualmente estamos trabajando para lograrlo. Ten en cuenta que debido a la naturaleza dinámica de la página web, ocasionalmente pueden ocurrir inconvenientes menores, ya que se actualiza con regularidad. Continuamente estamos buscando soluciones que lleven a todas las áreas del sitio al mismo nivel de accesibilidad web general.
+					</p>
+					
+					<h2>Comentarios y contacto</h2>
+					<p>
+						Si tienes algún comentario o sugerencia relacionada con la mejora de la accesibilidad de nuestro sitio, no dudes en contactar a nuestro coordinador de accesibilidad, <strong>Román</strong>, a través del correo electrónico:
+					</p>
+					<p class="email-highlight">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+						<a href="mailto:soluciones-estampadas@outlook.com" class="gold-link">soluciones-estampadas@outlook.com</a>
+					</p>
+					<p>
+						Tus comentarios nos ayudarán a realizar las mejoras necesarias para garantizar la accesibilidad universal.
+					</p>
+				</div>
+			</article>
+		</div>
+	</main>
+	<Footer />
+</Layout>
+
+<style>
+	.legal-page {
+		padding: 10rem 0 6rem 0;
+		background-color: #050507;
+	}
+
+	.container {
+		max-width: 800px;
+		margin: 0 auto;
+		padding: 0 2rem;
+	}
+
+	.legal-card {
+		background: var(--bg-card);
+		border: 1px solid var(--border-color);
+		border-radius: 12px;
+		padding: 4rem 3rem;
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+	}
+
+	.legal-title {
+		font-family: var(--font-primary);
+		font-size: 2.5rem;
+		font-weight: 800;
+		color: #ffffff;
+		margin-bottom: 2.5rem;
+		border-bottom: 2px solid var(--border-color);
+		padding-bottom: 1rem;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+	}
+
+	.legal-content {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		font-family: var(--font-secondary);
+		color: var(--text-secondary);
+		line-height: 1.8;
+		font-size: 1rem;
+	}
+
+	.legal-content h2 {
+		font-family: var(--font-primary);
+		font-size: 1.4rem;
+		color: #ffffff;
+		margin-top: 1.5rem;
+		font-weight: 700;
+	}
+
+	.legal-content p {
+		margin: 0;
+	}
+
+	.email-highlight {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		background: rgba(226, 162, 40, 0.04);
+		border: 1px solid rgba(226, 162, 40, 0.1);
+		padding: 1rem 1.5rem;
+		border-radius: 8px;
+		width: fit-content;
+	}
+
+	.icon {
+		width: 20px;
+		height: 20px;
+		color: var(--color-gold);
+	}
+
+	.gold-link {
+		color: var(--color-gold);
+		text-decoration: none;
+		font-weight: 600;
+		transition: var(--transition-quick);
+	}
+
+	.gold-link:hover {
+		color: var(--color-gold-hover);
+		text-decoration: underline;
+	}
+
+	@media (max-width: 768px) {
+		.legal-page {
+			padding: 8rem 0 4rem 0;
+		}
+
+		.legal-card {
+			padding: 2.5rem 1.5rem;
+		}
+
+		.legal-title {
+			font-size: 2rem;
+		}
+	}
+</style>

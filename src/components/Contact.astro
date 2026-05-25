@@ -1,0 +1,418 @@
+---
+// Contact.astro
+const mapEmbedUrl = "https://maps.google.com/maps?q=Calle%20Felipe%20Vives%20de%20C%C3%A1%C3%B1amas,%20Bajo%2011%20Izq.%20Caba%C3%B1al,%20Valencia,%20Espa%C3%B1a,%2046011&t=&z=16&ie=UTF8&iwloc=&output=embed";
+---
+
+<section class="contact-section" id="contacto">
+	<div class="container">
+		<div class="section-header">
+			<h2 class="section-title">Contáctenos</h2>
+			<p class="section-subtitle">
+				¿Tienes un proyecto en mente o necesitas un trabajo urgente? Ponte en contacto con nosotros hoy mismo.
+			</p>
+		</div>
+
+		<div class="contact-grid">
+			<!-- Left Column: Details & Form -->
+			<div class="contact-card info-form-wrapper">
+				<div class="details-panel">
+					<div class="detail-item">
+						<div class="icon-circle">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+						</div>
+						<div>
+							<h3>Dirección</h3>
+							<p>Calle Felipe Vives de Cáñamas, Bajo 11 Izq. Cabañal, Valencia, España, 46011</p>
+						</div>
+					</div>
+
+					<div class="detail-item">
+						<div class="icon-circle">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+						</div>
+						<div>
+							<h3>Teléfono</h3>
+							<a href="tel:+34655915113" class="link">+34 655 91 51 13</a>
+						</div>
+					</div>
+
+					<div class="detail-item">
+						<div class="icon-circle">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+						</div>
+						<div>
+							<h3>Email</h3>
+							<a href="mailto:soluciones-estampadas@outlook.com" class="link">soluciones-estampadas@outlook.com</a>
+						</div>
+					</div>
+				</div>
+
+				<!-- Styled Form -->
+				<form class="contact-form" id="contact-message-form">
+					<div class="form-row">
+						<div class="form-group">
+							<label for="form-name">Nombre</label>
+							<input type="text" id="form-name" required placeholder="Tu nombre completo" />
+						</div>
+						<div class="form-group">
+							<label for="form-phone">Teléfono</label>
+							<input type="tel" id="form-phone" placeholder="Tu número de teléfono" />
+						</div>
+					</div>
+					
+					<div class="form-group">
+						<label for="form-email">Email</label>
+						<input type="email" id="form-email" required placeholder="tu@email.com" />
+					</div>
+
+					<div class="form-group">
+						<label for="form-subject">Tipo de Consulta</label>
+						<select id="form-subject">
+							<option value="general">Consulta General</option>
+							<option value="presupuesto">Solicitud de Presupuesto</option>
+							<option value="urgente">Trabajo Urgente</option>
+						</select>
+					</div>
+
+					<div class="form-group">
+						<label for="form-message">Mensaje</label>
+						<textarea id="form-message" rows="4" required placeholder="¿En qué te podemos ayudar? Escribe aquí los detalles..."></textarea>
+					</div>
+
+					<button type="submit" class="submit-btn" id="contact-form-submit">
+						<span>Enviar Mensaje</span>
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="send-icon"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+					</button>
+				</form>
+			</div>
+
+			<!-- Right Column: Interactive Map Frame -->
+			<div class="map-card">
+				<div class="map-frame">
+					<iframe 
+						src={mapEmbedUrl} 
+						width="100%" 
+						height="100%" 
+						style="border:0;" 
+						allowfullscreen="" 
+						loading="lazy" 
+						referrerpolicy="no-referrer-when-downgrade"
+						title="Soluciones Estampadas Valencia Cabañal Location Map"
+					></iframe>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	// Form submit response handler
+	const form = document.getElementById('contact-message-form') as HTMLFormElement;
+	const subjectSelect = document.getElementById('form-subject') as HTMLSelectElement;
+	const messageArea = document.getElementById('form-message') as HTMLTextAreaElement;
+
+	if (form) {
+		form.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const name = (document.getElementById('form-name') as HTMLInputElement).value;
+			alert(`¡Gracias, ${name}! Hemos recibido su mensaje. Nos pondremos en contacto a la brevedad.`);
+			form.reset();
+		});
+
+		// Parse URL query parameter 'model' to autofill form
+		const params = new URLSearchParams(window.location.search);
+		const model = params.get('model');
+		if (model) {
+			if (subjectSelect) subjectSelect.value = 'presupuesto';
+			if (messageArea) {
+				messageArea.value = `Hola! Me gustaría solicitar presupuesto y consultar disponibilidad para el modelo: ${model}.`;
+			}
+			// Scroll to form smoothly after a short delay to let layout settle
+			setTimeout(() => {
+				form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			}, 300);
+		}
+	}
+</script>
+
+<style>
+	.contact-section {
+		background-color: #050507;
+		padding: 6rem 0;
+		border-bottom: 2px solid #1c1c22;
+		position: relative;
+	}
+
+	.container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 2rem;
+	}
+
+	.section-header {
+		text-align: center;
+		margin-bottom: 4rem;
+	}
+
+	.section-title {
+		font-family: var(--font-primary);
+		font-size: 2.75rem;
+		font-weight: 800;
+		color: #ffffff;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		margin-bottom: 1rem;
+		position: relative;
+		display: inline-block;
+	}
+
+	.section-title::after {
+		content: '';
+		position: absolute;
+		bottom: -8px;
+		left: 25%;
+		width: 50%;
+		height: 3px;
+		background: var(--color-gold);
+		border-radius: 2px;
+	}
+
+	.section-subtitle {
+		font-family: var(--font-secondary);
+		color: var(--text-secondary);
+		font-size: 1.05rem;
+		max-width: 600px;
+		margin: 1.5rem auto 0 auto;
+		line-height: 1.6;
+	}
+
+	.contact-grid {
+		display: grid;
+		grid-template-columns: 1.2fr 1fr;
+		gap: 3rem;
+	}
+
+	/* Card panels */
+	.contact-card {
+		background: var(--bg-card);
+		border: 1px solid var(--border-color);
+		border-radius: 12px;
+		padding: 3rem 2.5rem;
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+		display: flex;
+		flex-direction: column;
+		gap: 2.5rem;
+	}
+
+	.details-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		border-bottom: 1px solid var(--border-color);
+		padding-bottom: 2rem;
+	}
+
+	.detail-item {
+		display: flex;
+		gap: 1.25rem;
+		align-items: center;
+	}
+
+	.icon-circle {
+		width: 46px;
+		height: 46px;
+		border-radius: 50%;
+		background: rgba(226, 162, 40, 0.08);
+		border: 1px solid rgba(226, 162, 40, 0.15);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--color-gold);
+		flex-shrink: 0;
+	}
+
+	.icon-circle svg {
+		width: 20px;
+		height: 20px;
+		stroke-width: 2.2;
+	}
+
+	.detail-item h3 {
+		font-family: var(--font-primary);
+		color: #ffffff;
+		font-size: 0.95rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		margin-bottom: 0.25rem;
+	}
+
+	.detail-item p, .detail-item .link {
+		font-family: var(--font-secondary);
+		color: var(--text-secondary);
+		font-size: 0.92rem;
+		line-height: 1.5;
+		text-decoration: none;
+	}
+
+	.detail-item .link {
+		transition: var(--transition-quick);
+	}
+
+	.detail-item .link:hover {
+		color: var(--color-gold);
+	}
+
+	/* Form designs */
+	.contact-form {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.form-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+	}
+
+	.form-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.form-group label {
+		font-family: var(--font-primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: #ffffff;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+
+	.form-group input, 
+	.form-group select, 
+	.form-group textarea {
+		background-color: #0b0b0f;
+		border: 1px solid var(--border-color);
+		border-radius: 6px;
+		padding: 0.75rem 1rem;
+		color: #ffffff;
+		font-family: var(--font-secondary);
+		font-size: 0.92rem;
+		transition: var(--transition-quick);
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.form-group input:focus, 
+	.form-group select:focus, 
+	.form-group textarea:focus {
+		border-color: var(--color-gold);
+		outline: none;
+		box-shadow: 0 0 10px rgba(226, 162, 40, 0.15);
+		background-color: #101015;
+	}
+
+	.form-group select {
+		appearance: none;
+		-webkit-appearance: none;
+		background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e2a228' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+		background-repeat: no-repeat;
+		background-position: right 1rem center;
+		background-size: 16px;
+		padding-right: 2.5rem;
+	}
+
+	.submit-btn {
+		background: var(--gold-gradient);
+		border: none;
+		border-radius: 6px;
+		padding: 1rem;
+		color: #050507;
+		font-family: var(--font-primary);
+		font-weight: 800;
+		font-size: 1rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem;
+		transition: var(--transition-smooth);
+		margin-top: 1rem;
+		box-shadow: 0 5px 15px rgba(226, 162, 40, 0.2);
+	}
+
+	.submit-btn:hover {
+		transform: translateY(-3px);
+		box-shadow: 0 8px 25px rgba(226, 162, 40, 0.4);
+		filter: brightness(1.08);
+	}
+
+	.submit-btn:active {
+		transform: translateY(0);
+	}
+
+	.send-icon {
+		width: 16px;
+		height: 16px;
+		transition: transform 0.3s ease;
+	}
+
+	.submit-btn:hover .send-icon {
+		transform: translateX(4px) translateY(-4px);
+	}
+
+	/* Map visual showcase card */
+	.map-card {
+		background: var(--bg-card);
+		border: 1px solid var(--border-color);
+		border-radius: 12px;
+		padding: 1rem;
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+		height: 100%;
+		min-height: 480px;
+	}
+
+	.map-frame {
+		width: 100%;
+		height: 100%;
+		min-height: 460px;
+		border-radius: 8px;
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+	}
+
+	@media (max-width: 992px) {
+		.contact-grid {
+			grid-template-columns: 1fr;
+			gap: 3rem;
+		}
+
+		.map-card {
+			min-height: 400px;
+		}
+
+		.map-frame {
+			min-height: 380px;
+		}
+	}
+
+	@media (max-width: 576px) {
+		.contact-card {
+			padding: 2rem 1.5rem;
+		}
+
+		.form-row {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+		
+		.section-title {
+			font-size: 2.2rem;
+		}
+	}
+</style>

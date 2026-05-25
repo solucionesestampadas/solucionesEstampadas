@@ -11,6 +11,9 @@ import logoGrande from '../assets/logo_grande.png';
 		<div class="logo-wrapper">
 			<img src={logoGrande.src} alt="Soluciones Estampadas" class="logo-center" />
 		</div>
+		<a href="#sobre-nosotros" class="scroll-down" aria-label="Desplazarse hacia abajo">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="arrow"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+		</a>
 	</div>
 </section>
 
@@ -18,13 +21,13 @@ import logoGrande from '../assets/logo_grande.png';
 	.hero-banner {
 		position: relative;
 		width: 100%;
-		height: 480px; /* Great balanced banner height just like the screenshot */
+		height: 520px; /* Great balanced banner height just like the screenshot */
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		overflow: hidden;
 		margin-top: 74px; /* Offset for header */
-		border-bottom: 3px solid #e2a228;
+		border-bottom: 3px solid var(--color-gold);
 	}
 
 	.banner-background {
@@ -47,13 +50,14 @@ import logoGrande from '../assets/logo_grande.png';
 		left: 0;
 		width: 100%;
 		height: 100%;
-		background: rgba(0, 0, 0, 0.15); /* Light overlay to protect contrast but let t-shirt colors shine */
+		background: rgba(0, 0, 0, 0.25); /* Light overlay to protect contrast but let t-shirt colors shine */
 	}
 
 	.banner-content {
 		position: relative;
 		z-index: 2;
 		display: flex;
+		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		width: 100%;
@@ -66,6 +70,7 @@ import logoGrande from '../assets/logo_grande.png';
 		align-items: center;
 		justify-content: center;
 		animation: scaleInLogo 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+		margin-bottom: 2rem;
 	}
 
 	.logo-center {
@@ -78,6 +83,43 @@ import logoGrande from '../assets/logo_grande.png';
 	.logo-center:hover {
 		transform: scale(1.05);
 		filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 25px rgba(226, 162, 40, 0.45));
+	}
+
+	.scroll-down {
+		position: absolute;
+		bottom: 1.5rem;
+		left: 50%;
+		transform: translateX(-50%);
+		color: #ffffff;
+		transition: var(--transition-quick);
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-decoration: none;
+	}
+
+	.scroll-down:hover {
+		color: var(--color-gold);
+	}
+
+	.arrow {
+		width: 28px;
+		height: 28px;
+		opacity: 0.8;
+		animation: bounceArrow 2s infinite;
+	}
+
+	@keyframes bounceArrow {
+		0%, 20%, 50%, 80%, 100% {
+			transform: translateY(0);
+		}
+		40% {
+			transform: translateY(-8px);
+		}
+		60% {
+			transform: translateY(-4px);
+		}
 	}
 
 	@keyframes scaleInLogo {
@@ -102,11 +144,21 @@ import logoGrande from '../assets/logo_grande.png';
 
 	@media (max-width: 768px) {
 		.hero-banner {
-			height: 320px;
+			height: 360px;
+			margin-top: 66px;
 		}
 
 		.logo-center {
-			max-width: 200px;
+			max-width: 220px;
+		}
+		
+		.scroll-down {
+			bottom: 1rem;
+		}
+		
+		.arrow {
+			width: 22px;
+			height: 22px;
 		}
 	}
 </style>

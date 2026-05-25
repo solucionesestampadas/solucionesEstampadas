@@ -16,10 +16,27 @@ import logoImg from '../assets/logosoluciones.png';
 
 		<nav class="nav" id="main-nav" aria-label="Main Navigation">
 			<ul class="nav-list">
-				<li><a href="#galeria" class="nav-link" id="nav-link-galeria">GALERIA</a></li>
-				<li><a href="#productos" class="nav-link" id="nav-link-productos">PRODUCTOS</a></li>
-				<li><a href="#solest" class="nav-link" id="nav-link-solest">SOLEST EQUIPMENT</a></li>
-				<li><a href="#contacto" class="nav-link" id="nav-link-contacto">CONTACTO</a></li>
+				<li><a href="/" class="nav-link">INICIO</a></li>
+				<li><a href="/productos" class="nav-link">GALERÍA</a></li>
+				
+				<!-- Interactive Dropdown Column -->
+				<li class="dropdown">
+					<a href="/productos" class="nav-link dropdown-toggle" id="nav-link-productos">
+						PRODUCTOS
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
+					</a>
+					<ul class="dropdown-menu">
+						<li><a href="/productos?category=camisetas">Camisetas</a></li>
+						<li><a href="/productos?category=polos">Polos</a></li>
+						<li><a href="/productos?category=sudaderas">Sudaderas</a></li>
+						<li><a href="/productos?category=laboral">Laboral</a></li>
+						<li><a href="/productos?category=camisetas-tecnicas">Camisetas Técnicas</a></li>
+						<li><a href="/productos?category=gorras">Gorras</a></li>
+					</ul>
+				</li>
+				
+				<li><a href="/solestequipment" class="nav-link" id="nav-link-solest">SOLEST EQUIPMENT</a></li>
+				<li><a href="/#contacto" class="nav-link" id="nav-link-contacto">CONTACTO</a></li>
 			</ul>
 		</nav>
 	</div>
@@ -29,6 +46,8 @@ import logoImg from '../assets/logosoluciones.png';
 	const toggleBtn = document.getElementById('mobile-nav-toggle');
 	const nav = document.getElementById('main-nav');
 	const header = document.getElementById('main-header');
+	const dropdownToggle = document.querySelector('.dropdown-toggle');
+	const dropdownParent = document.querySelector('.dropdown');
 
 	if (toggleBtn && nav) {
 		toggleBtn.addEventListener('click', () => {
@@ -38,13 +57,25 @@ import logoImg from '../assets/logosoluciones.png';
 			toggleBtn.classList.toggle('active');
 		});
 
-		const navLinks = nav.querySelectorAll('.nav-link');
+		// Close menu on link clicks
+		const navLinks = nav.querySelectorAll('.nav-link:not(.dropdown-toggle), .dropdown-menu a');
 		navLinks.forEach(link => {
 			link.addEventListener('click', () => {
 				toggleBtn.setAttribute('aria-expanded', 'false');
 				nav.classList.remove('nav-open');
 				toggleBtn.classList.remove('active');
 			});
+		});
+	}
+
+	// Mobile dropdown toggle click logic
+	if (dropdownToggle && dropdownParent) {
+		dropdownToggle.addEventListener('click', (e) => {
+			if (window.innerWidth <= 768) {
+				// Prevent navigation on first tap in mobile to open dropdown
+				e.preventDefault();
+				dropdownParent.classList.toggle('mobile-open');
+			}
 		});
 	}
 
@@ -74,11 +105,12 @@ import logoImg from '../assets/logosoluciones.png';
 	}
 
 	.header-scrolled {
-		background: hsla(240, 10%, 4%, 0.9);
+		background: hsla(240, 10%, 4%, 0.95);
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
 		border-bottom: 2px solid var(--border-color-glow);
 		padding: 0.5rem 0;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 	}
 
 	.container {
@@ -117,10 +149,17 @@ import logoImg from '../assets/logosoluciones.png';
 		display: flex;
 		list-style: none;
 		gap: 3rem;
+		align-items: center;
+	}
+
+	@media (max-width: 1024px) {
+		.nav-list {
+			gap: 1.5rem;
+		}
 	}
 
 	.nav-link {
-		color: #e2a228;
+		color: var(--color-gold);
 		text-decoration: none;
 		font-size: 0.95rem;
 		font-weight: 700;
@@ -129,6 +168,9 @@ import logoImg from '../assets/logosoluciones.png';
 		padding: 0.5rem 0;
 		transition: var(--transition-quick);
 		font-family: var(--font-secondary);
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
 	}
 
 	.nav-link:hover {
@@ -144,12 +186,84 @@ import logoImg from '../assets/logosoluciones.png';
 		left: 0;
 		width: 0;
 		height: 2px;
-		background: linear-gradient(to right, #e2a228, #feb47b);
+		background: var(--gold-gradient);
 		transition: var(--transition-quick);
 	}
 
 	.nav-link:hover::after {
 		width: 100%;
+	}
+
+	.chevron {
+		width: 12px;
+		height: 12px;
+		transition: transform var(--transition-quick);
+	}
+
+	.nav-link:hover .chevron {
+		transform: translateY(2px);
+	}
+
+	/* Interactive Dropdown styling */
+	.dropdown {
+		position: relative;
+	}
+
+	.dropdown-menu {
+		position: absolute;
+		top: 100%;
+		left: 50%;
+		transform: translateX(-50%) translateY(15px);
+		background-color: #121217;
+		border: 1px solid var(--border-color);
+		box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+		border-radius: 8px;
+		list-style: none;
+		padding: 0.75rem 0;
+		min-width: 200px;
+		opacity: 0;
+		visibility: hidden;
+		transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0.3s;
+		z-index: 100;
+	}
+
+	.dropdown-menu::before {
+		content: '';
+		position: absolute;
+		bottom: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		border: 6px solid transparent;
+		border-bottom-color: #121217;
+	}
+
+	.dropdown-menu li a {
+		display: block;
+		padding: 0.6rem 1.5rem;
+		color: var(--text-secondary);
+		text-decoration: none;
+		font-size: 0.9rem;
+		font-weight: 500;
+		transition: var(--transition-quick);
+	}
+
+	.dropdown-menu li a:hover {
+		color: #ffffff;
+		background-color: hsla(240, 10%, 15%, 0.6);
+		padding-left: 1.75rem;
+		box-shadow: inset 3px 0 0 var(--color-gold);
+	}
+
+	/* Trigger hover state on desktop */
+	@media (min-width: 769px) {
+		.dropdown:hover .dropdown-menu {
+			opacity: 1;
+			visibility: visible;
+			transform: translateX(-50%) translateY(5px);
+		}
+		.dropdown:hover .chevron {
+			transform: rotate(180deg);
+		}
 	}
 
 	/* Mobile styles */
@@ -168,7 +282,7 @@ import logoImg from '../assets/logosoluciones.png';
 		display: block;
 		width: 22px;
 		height: 2px;
-		background-color: #e2a228;
+		background-color: var(--color-gold);
 		border-radius: 2px;
 		transition: var(--transition-quick);
 	}
@@ -196,7 +310,7 @@ import logoImg from '../assets/logosoluciones.png';
 			position: fixed;
 			top: 0;
 			right: -100%;
-			width: 260px;
+			width: 280px;
 			height: 100vh;
 			background: hsla(240, 10%, 6%, 0.98);
 			backdrop-filter: blur(20px);
@@ -208,6 +322,7 @@ import logoImg from '../assets/logosoluciones.png';
 			padding: 6rem 2rem 2rem 2rem;
 			transition: var(--transition-smooth);
 			z-index: 105;
+			overflow-y: auto;
 		}
 
 		.nav.nav-open {
@@ -216,14 +331,58 @@ import logoImg from '../assets/logosoluciones.png';
 
 		.nav-list {
 			flex-direction: column;
-			gap: 2rem;
+			gap: 1.5rem;
 			width: 100%;
+			align-items: flex-start;
 		}
 
 		.nav-link {
 			font-size: 1.1rem;
-			display: block;
+			display: flex;
+			justify-content: space-between;
 			width: 100%;
+			padding: 0.75rem 0;
+		}
+
+		.nav-link::after {
+			display: none;
+		}
+
+		.dropdown {
+			width: 100%;
+		}
+
+		.dropdown-menu {
+			position: static;
+			transform: none;
+			box-shadow: none;
+			border: none;
+			border-left: 2px solid var(--border-color);
+			background-color: transparent;
+			padding: 0;
+			margin-left: 0.5rem;
+			margin-top: 0.5rem;
+			display: none;
+			opacity: 1;
+			visibility: visible;
+			min-width: 100%;
+		}
+
+		.dropdown-menu::before {
+			display: none;
+		}
+
+		.dropdown.mobile-open .dropdown-menu {
+			display: block;
+		}
+
+		.dropdown.mobile-open .chevron {
+			transform: rotate(180deg);
+		}
+
+		.dropdown-menu li a {
+			padding: 0.5rem 1rem;
+			font-size: 0.95rem;
 		}
 	}
 </style>

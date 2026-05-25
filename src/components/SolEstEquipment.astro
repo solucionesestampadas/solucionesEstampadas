@@ -1,0 +1,338 @@
+---
+// SolEstEquipment.astro
+// Images copied to public/images/solest/
+const logoSolEst = "/images/solest/logo  SolEst.avif";
+const imgSport1 = "/images/solest/a455af_a3ea87ddfdbb479a87f36967d6f0c6e5~mv2.avif";
+const imgSport2 = "/images/solest/a455af_b99c8ef7be6f4a748933a09aab7644e0~mv2.avif";
+---
+
+<section class="solest-section" id="solest">
+	<!-- Diagonal background decoration for sports energy -->
+	<div class="sport-skew-bg"></div>
+
+	<div class="container">
+		<div class="split-layout">
+			<!-- Left Column: Branding, Logo and Details -->
+			<div class="brand-showcase">
+				<div class="logo-container">
+					<img src={logoSolEst} alt="SolEst Equipment Yellow Logo" class="solest-logo" />
+				</div>
+				<h2 class="solest-title">¿Qué es <span class="yellow-highlight">SolEst Equipment</span>?</h2>
+				<p class="solest-desc">
+					Es la marca de equipaciones deportivas de <strong>Soluciones Estampadas</strong> dedicada principalmente a disciplinas como fútbol, baloncesto, running, béisbol y más.
+				</p>
+				<p class="solest-desc">
+					Ofrecemos equipaciones fabricadas y personalizadas totalmente <strong>desde 0</strong>, sin límites de unidades y con tejidos técnicos transpirables de calidad profesional.
+				</p>
+
+				<div class="custom-features">
+					<div class="feature-item">
+						<span class="yellow-dot"></span>
+						<div>
+							<h4>Diseño 100% Personalizado</h4>
+							<p>Con diseños creados por ti o por nuestro equipo de diseño gráfico experto.</p>
+						</div>
+					</div>
+					<div class="feature-item">
+						<span class="yellow-dot"></span>
+						<div>
+							<h4>Sin Límite de Unidades</h4>
+							<p>Desde una unidad hasta equipaciones completas para clubes y escuelas.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Right Column: Visual Elements and Sport Cuts -->
+			<div class="visual-showcase">
+				<!-- Grid of sport images -->
+				<div class="image-gallery">
+					<div class="img-card card-1">
+						<img src={imgSport1} alt="Athletic training showcase" />
+					</div>
+					<div class="img-card card-2">
+						<img src={imgSport2} alt="Active sportswear close-up" />
+					</div>
+				</div>
+
+				<!-- Cuts / Garments List -->
+				<div class="cuts-card">
+					<h3>Cortes y Confecciones Disponibles</h3>
+					<div class="cuts-grid">
+						<span>Camiseta Manga Corta</span>
+						<span>Camiseta Manga Larga</span>
+						<span>Camiseta Sin Mangas</span>
+						<span>Camiseta Raglán</span>
+						<span>Shorts de Running</span>
+						<span>Shorts de Baloncesto</span>
+						<span>Shorts de Fútbol</span>
+						<span>Chándales Completos</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.solest-section {
+		background-color: #030305;
+		padding: 8rem 0;
+		position: relative;
+		overflow: hidden;
+		border-bottom: 2px solid #1c1c22;
+	}
+
+	/* High-energy slanted sports stripe background */
+	.sport-skew-bg {
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: 45%;
+		height: 100%;
+		background: linear-gradient(135deg, rgba(226, 162, 40, 0.05) 0%, transparent 100%);
+		transform: skewX(-15deg) translateX(10%);
+		z-index: 1;
+		pointer-events: none;
+		border-left: 1px solid rgba(226, 162, 40, 0.08);
+	}
+
+	.container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 2rem;
+		position: relative;
+		z-index: 2;
+	}
+
+	.split-layout {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 5rem;
+		align-items: center;
+	}
+
+	/* Left side brand styling */
+	.brand-showcase {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.logo-container {
+		margin-bottom: 0.5rem;
+	}
+
+	.solest-logo {
+		max-height: 80px;
+		width: auto;
+		object-fit: contain;
+		filter: drop-shadow(0 0 15px rgba(226, 162, 40, 0.35));
+		animation: logoGlow 4s ease-in-out infinite alternate;
+	}
+
+	@keyframes logoGlow {
+		0% {
+			filter: drop-shadow(0 0 10px rgba(226, 162, 40, 0.2));
+		}
+		100% {
+			filter: drop-shadow(0 0 20px rgba(226, 162, 40, 0.5));
+		}
+	}
+
+	.solest-title {
+		font-family: var(--font-primary);
+		font-size: 2.75rem;
+		font-weight: 800;
+		color: #ffffff;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
+	}
+
+	.yellow-highlight {
+		color: #e2a228;
+		background: linear-gradient(to right, #e2a228, #feb47b);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.solest-desc {
+		font-family: var(--font-secondary);
+		color: var(--text-secondary);
+		font-size: 1.05rem;
+		line-height: 1.7;
+	}
+
+	.solest-desc strong {
+		color: #ffffff;
+	}
+
+	.custom-features {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+		margin-top: 1rem;
+	}
+
+	.feature-item {
+		display: flex;
+		gap: 1rem;
+		align-items: flex-start;
+	}
+
+	.yellow-dot {
+		width: 8px;
+		height: 8px;
+		background: #e2a228;
+		border-radius: 50%;
+		box-shadow: 0 0 10px #e2a228;
+		flex-shrink: 0;
+		margin-top: 8px;
+	}
+
+	.feature-item h4 {
+		font-family: var(--font-primary);
+		color: #ffffff;
+		font-size: 1.1rem;
+		font-weight: 700;
+		margin-bottom: 0.25rem;
+	}
+
+	.feature-item p {
+		font-family: var(--font-secondary);
+		color: var(--text-muted);
+		font-size: 0.92rem;
+		line-height: 1.5;
+	}
+
+	/* Right side visual showcase */
+	.visual-showcase {
+		display: flex;
+		flex-direction: column;
+		gap: 2.5rem;
+	}
+
+	.image-gallery {
+		display: grid;
+		grid-template-columns: 1.2fr 1fr;
+		gap: 1.5rem;
+		position: relative;
+	}
+
+	.img-card {
+		border-radius: 12px;
+		overflow: hidden;
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		transition: var(--transition-smooth);
+	}
+
+	.img-card img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: var(--transition-smooth);
+	}
+
+	.img-card:hover {
+		transform: translateY(-5px);
+		border-color: rgba(226, 162, 40, 0.2);
+	}
+
+	.img-card:hover img {
+		transform: scale(1.04);
+	}
+
+	.card-1 {
+		height: 280px;
+	}
+
+	.card-2 {
+		height: 280px;
+		margin-top: 2rem;
+	}
+
+	/* Cuts list styled card */
+	.cuts-card {
+		background: rgba(226, 162, 40, 0.02);
+		border: 1px solid rgba(226, 162, 40, 0.1);
+		border-radius: 12px;
+		padding: 2rem;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+	}
+
+	.cuts-card h3 {
+		font-family: var(--font-primary);
+		color: #ffffff;
+		font-size: 1.25rem;
+		font-weight: 700;
+		margin-bottom: 1.25rem;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+		border-left: 3px solid #e2a228;
+		padding-left: 0.75rem;
+	}
+
+	.cuts-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+
+	.cuts-grid span {
+		font-family: var(--font-secondary);
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+		background: rgba(255, 255, 255, 0.02);
+		border: 1px solid rgba(255, 255, 255, 0.04);
+		padding: 0.5rem 1rem;
+		border-radius: 6px;
+		transition: var(--transition-quick);
+	}
+
+	.cuts-grid span:hover {
+		background: rgba(226, 162, 40, 0.05);
+		border-color: rgba(226, 162, 40, 0.2);
+		color: #e2a228;
+		transform: translateX(3px);
+	}
+
+	/* Responsive grid */
+	@media (max-width: 992px) {
+		.split-layout {
+			grid-template-columns: 1fr;
+			gap: 4rem;
+		}
+
+		.sport-skew-bg {
+			display: none;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.solest-section {
+			padding: 5rem 0;
+		}
+
+		.solest-title {
+			font-size: 2.2rem;
+		}
+
+		.card-2 {
+			margin-top: 0;
+		}
+		
+		.image-gallery {
+			grid-template-columns: 1fr;
+		}
+		
+		.card-1, .card-2 {
+			height: 220px;
+		}
+
+		.cuts-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

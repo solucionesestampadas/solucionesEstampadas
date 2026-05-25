@@ -1,0 +1,2 @@
+en cada carpeta llamada productos en X,
+están las imágenes de cada apartado y como deberán salir deberas de realizar algo para verlas en pantalla completa cada apartado
