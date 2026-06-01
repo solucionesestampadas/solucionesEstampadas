@@ -850,8 +850,9 @@ const categories = [
 	.card-img {
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
+		object-fit: contain;
 		transition: var(--transition-smooth);
+		padding: 0.75rem;
 	}
 
 	.product-card:hover .card-img {
@@ -977,7 +978,7 @@ const categories = [
 		background-color: #0d0d12;
 		border: 1px solid var(--border-color-glow);
 		border-radius: 16px;
-		max-width: 980px;
+		max-width: 1150px;
 		width: 100%;
 		max-height: calc(100vh - 3rem);
 		overflow: hidden;
@@ -1036,7 +1037,7 @@ const categories = [
 	.slider-main {
 		position: relative;
 		width: 100%;
-		height: 380px;
+		height: 500px;
 		background-color: #08080a;
 		border-radius: 8px;
 		border: 1px solid var(--border-color);
@@ -1505,6 +1506,10 @@ const categories = [
 			grid-template-columns: 1fr;
 			gap: 1.5rem;
 			padding: 2rem 1.5rem 1.5rem 1.5rem;
+		}
+
+		.slider-main {
+			height: 380px;
 		}
 	}
 

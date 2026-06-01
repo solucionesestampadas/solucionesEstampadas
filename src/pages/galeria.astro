@@ -1,0 +1,700 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Helper function to extract JPEG dimensions from buffer
+function getJpgDimensions(buffer: Buffer): { width: number; height: number } | null {
+	if (buffer.length < 4) return null;
+	if (buffer[0] !== 0xFF || buffer[1] !== 0xD8) return null;
+	let i = 2;
+	while (i < buffer.length - 8) {
+		if (buffer[i] !== 0xFF) {
+			i++;
+			continue;
+		}
+		const marker = buffer[i + 1];
+		if (marker === 0xD9 || marker === 0xDA) break;
+		
+		const length = (buffer[i + 2] << 8) + buffer[i + 3];
+		if (marker >= 0xC0 && marker <= 0xC3) {
+			const height = (buffer[i + 5] << 8) + buffer[i + 6];
+			const width = (buffer[i + 7] << 8) + buffer[i + 8];
+			return { width, height };
+		}
+		i += length + 2;
+	}
+	return null;
+}
+
+// Helper function to extract PNG dimensions from buffer
+function getPngDimensions(buffer: Buffer): { width: number; height: number } | null {
+	if (buffer.length < 24) return null;
+	if (buffer[0] !== 0x89 || buffer[1] !== 0x50 || buffer[2] !== 0x4E || buffer[3] !== 0x47) return null;
+	if (buffer[12] !== 0x49 || buffer[13] !== 0x48 || buffer[14] !== 0x44 || buffer[15] !== 0x52) return null;
+	const width = buffer.readUInt32BE(16);
+	const height = buffer.readUInt32BE(20);
+	return { width, height };
+}
+
+// Helper function to extract WebP dimensions from buffer
+function getWebpDimensions(buffer: Buffer): { width: number; height: number } | null {
+	if (buffer.length < 30) return null;
+	const riff = buffer.toString('ascii', 0, 4);
+	const webp = buffer.toString('ascii', 8, 12);
+	if (riff !== 'RIFF' || webp !== 'WEBP') return null;
+	
+	const type = buffer.toString('ascii', 12, 16);
+	if (type === 'VP8 ') {
+		const width = buffer.readUInt16LE(26) & 0x3FFF;
+		const height = buffer.readUInt16LE(28) & 0x3FFF;
+		return { width, height };
+	} else if (type === 'VP8L') {
+		if (buffer[20] !== 0x2F) return null;
+		const b1 = buffer[21];
+		const b2 = buffer[22];
+		const width = 1 + (((b2 & 0x3F) << 8) | b1);
+		const height = 1 + (((buffer[24] & 0xF) << 10) | (buffer[23] << 2) | ((b2 & 0xC0) >> 6));
+		return { width, height };
+	} else if (type === 'VP8X') {
+		const width = 1 + buffer.readUIntLE(24, 3);
+		const height = 1 + buffer.readUIntLE(27, 3);
+		return { width, height };
+	}
+	return null;
+}
+
+// Main helper to read image dimensions
+function getImageDimensions(filePath: string): { width: number; height: number } | null {
+	try {
+		const buffer = fs.readFileSync(filePath);
+		if (buffer.length < 4) return null;
+		
+		if (buffer[0] === 0xFF && buffer[1] === 0xD8) {
+			return getJpgDimensions(buffer);
+		}
+		if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47) {
+			return getPngDimensions(buffer);
+		}
+		if (buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
+			return getWebpDimensions(buffer);
+		}
+	} catch (e) {
+		console.error(`Error reading dimensions of ${filePath}:`, e);
+	}
+	return null;
+}
+
+interface ImageInfo {
+	src: string;
+	width: number;
+	height: number;
+}
+
+interface MappedImage {
+	src: string;
+	span: number;
+	width: number;
+	height: number;
+}
+
+// Pack images into rows of 12 columns for a gapless Bento Grid layout
+function getPackedGallery(images: ImageInfo[]): MappedImage[] {
+	const high: ImageInfo[] = images.filter((img) => img.width >= 900);
+	const medium: ImageInfo[] = images.filter((img) => img.width >= 500 && img.width < 900);
+	const low: ImageInfo[] = images.filter((img) => img.width < 500);
+
+	const packed: MappedImage[] = [];
+	
+	while (high.length > 0 || medium.length > 0 || low.length > 0) {
+		// Option 1: High res span 12 (alternate pattern for variety)
+		if (high.length > 0 && (low.length === 0 || high.length % 2 === 1)) {
+			const img = high.shift()!;
+			packed.push({ ...img, span: 12 });
+			continue;
+		}
+
+		// Option 2: High res paired with Low res (8 + 4 or 4 + 8)
+		if (high.length > 0 && low.length > 0) {
+			const imgH = high.shift()!;
+			const imgL = low.shift()!;
+			if (packed.length % 2 === 0) {
+				packed.push({ ...imgH, span: 8 });
+				packed.push({ ...imgL, span: 4 });
+			} else {
+				packed.push({ ...imgL, span: 4 });
+				packed.push({ ...imgH, span: 8 });
+			}
+			continue;
+		}
+
+		// Option 3: Medium res paired with Low res (8 + 4 or 4 + 8)
+		if (medium.length > 0 && low.length > 0) {
+			const imgM = medium.shift()!;
+			const imgL = low.shift()!;
+			if (packed.length % 2 === 0) {
+				packed.push({ ...imgM, span: 8 });
+				packed.push({ ...imgL, span: 4 });
+			} else {
+				packed.push({ ...imgL, span: 4 });
+				packed.push({ ...imgM, span: 8 });
+			}
+			continue;
+		}
+
+		// Option 4: Medium res paired with Medium res (6 + 6)
+		if (medium.length >= 2) {
+			const imgM1 = medium.shift()!;
+			const imgM2 = medium.shift()!;
+			packed.push({ ...imgM1, span: 6 });
+			packed.push({ ...imgM2, span: 6 });
+			continue;
+		}
+
+		// Option 5: Leftover single Medium res
+		if (medium.length === 1) {
+			if (low.length > 0) {
+				const imgM = medium.shift()!;
+				const imgL = low.shift()!;
+				packed.push({ ...imgM, span: 8 });
+				packed.push({ ...imgL, span: 4 });
+			} else {
+				const imgM = medium.shift()!;
+				packed.push({ ...imgM, span: 12 });
+			}
+			continue;
+		}
+
+		// Option 6: Low res in rows of three (4 + 4 + 4)
+		if (low.length >= 3) {
+			packed.push({ ...low.shift()!, span: 4 });
+			packed.push({ ...low.shift()!, span: 4 });
+			packed.push({ ...low.shift()!, span: 4 });
+			continue;
+		}
+
+		// Option 7: Leftover Low res paired (6 + 6)
+		if (low.length === 2) {
+			packed.push({ ...low.shift()!, span: 6 });
+			packed.push({ ...low.shift()!, span: 6 });
+			continue;
+		}
+
+		// Option 8: Leftover single Low res
+		if (low.length === 1) {
+			const imgL = low.shift()!;
+			packed.push({ ...imgL, span: 12 });
+			continue;
+		}
+	}
+	
+	return packed;
+}
+
+// Read images and dimensions from public/images/galeria
+const galeriaDir = path.join(process.cwd(), 'public', 'images', 'galeria');
+let rawImages: ImageInfo[] = [];
+
+if (fs.existsSync(galeriaDir)) {
+	const files = fs.readdirSync(galeriaDir);
+	rawImages = files
+		.filter((file: string) => {
+			const ext = path.extname(file).toLowerCase();
+			return ['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(ext);
+		})
+		.map((file: string) => {
+			const fullPath = path.join(galeriaDir, file);
+			const dims = getImageDimensions(fullPath);
+			return {
+				src: `/images/galeria/${file}`,
+				width: dims ? dims.width : 400,
+				height: dims ? dims.height : 300
+			};
+		});
+}
+
+// Dynamic packing of images
+const mappedImages = getPackedGallery(rawImages);
+---
+
+<Layout title="Galería de Trabajos | Soluciones Estampadas" description="Explora nuestra galería de trabajos: procesos de serigrafía, estampación y confección en nuestro taller de Valencia.">
+	<Navigation />
+	
+	<main class="galeria-page">
+		<section class="gallery-hero">
+			<div class="container">
+				<span class="subtitle">Nuestro Taller en Acción</span>
+				<h1 class="title">Galería de Trabajos</h1>
+				<p class="description">
+					Procesos de serigrafía, sublimación, bordados y producto terminado. La calidad de nuestro trabajo textil e impresiones premium, capturada en detalle.
+				</p>
+			</div>
+		</section>
+
+		<section class="gallery-section">
+			<div class="container">
+				<div class="gallery-grid" id="gallery-grid">
+					{mappedImages.map((img, idx) => (
+						<div class={`gallery-item span-${img.span}`} data-index={idx} tabindex="0">
+							<img src={img.src} alt={`Trabajo de estampación ${idx + 1}`} loading="lazy" />
+							<div class="item-overlay">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="zoom-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+							</div>
+						</div>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<!-- Fullscreen Lightbox -->
+		<div class="gallery-lightbox" id="gallery-lightbox" aria-hidden="true" role="dialog">
+			<button class="lightbox-close" id="lightbox-close-btn" aria-label="Cerrar">&times;</button>
+			
+			<button class="lightbox-arrow prev" id="lightbox-prev-btn" aria-label="Anterior">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+			</button>
+			
+			<div class="lightbox-content">
+				<img id="lightbox-img" src="" alt="Trabajo ampliado" />
+			</div>
+			
+			<button class="lightbox-arrow next" id="lightbox-next-btn" aria-label="Siguiente">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+			</button>
+			
+			<div class="lightbox-counter" id="lightbox-counter">1 / 1</div>
+		</div>
+	</main>
+
+	<Footer />
+</Layout>
+
+<script>
+	const galleryItems = document.querySelectorAll('.gallery-item');
+	const lightbox = document.getElementById('gallery-lightbox') as HTMLElement;
+	const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement;
+	const closeBtn = document.getElementById('lightbox-close-btn') as HTMLElement;
+	const prevBtn = document.getElementById('lightbox-prev-btn') as HTMLElement;
+	const nextBtn = document.getElementById('lightbox-next-btn') as HTMLElement;
+	const counter = document.getElementById('lightbox-counter') as HTMLElement;
+
+	let currentIndex = 0;
+	const imageUrls: string[] = [];
+
+	// Gather all image URLs from DOM
+	galleryItems.forEach(item => {
+		const img = item.querySelector('img');
+		if (img) {
+			imageUrls.push(img.src);
+		}
+	});
+
+	function openLightbox(index: number) {
+		currentIndex = index;
+		updateLightbox();
+		lightbox.style.display = 'flex';
+		lightbox.setAttribute('aria-hidden', 'false');
+		document.body.style.overflow = 'hidden';
+	}
+
+	function closeLightbox() {
+		lightbox.style.display = 'none';
+		lightbox.setAttribute('aria-hidden', 'true');
+		document.body.style.overflow = 'auto';
+	}
+
+	function updateLightbox() {
+		if (imageUrls.length === 0) return;
+		
+		// Smooth fade in
+		lightboxImg.style.opacity = '0';
+		setTimeout(() => {
+			lightboxImg.src = imageUrls[currentIndex];
+			lightboxImg.alt = `Trabajo de estampación ampliado ${currentIndex + 1}`;
+			lightboxImg.style.opacity = '1';
+		}, 100);
+
+		if (counter) {
+			counter.textContent = `${currentIndex + 1} / ${imageUrls.length}`;
+		}
+	}
+
+	function showPrev() {
+		currentIndex = (currentIndex - 1 + imageUrls.length) % imageUrls.length;
+		updateLightbox();
+	}
+
+	function showNext() {
+		currentIndex = (currentIndex + 1) % imageUrls.length;
+		updateLightbox();
+	}
+
+	// Add event listeners
+	galleryItems.forEach(item => {
+		item.addEventListener('click', () => {
+			const indexAttr = item.getAttribute('data-index');
+			if (indexAttr !== null) {
+				openLightbox(parseInt(indexAttr));
+			}
+		});
+
+		item.addEventListener('keydown', (e) => {
+			if ((e as KeyboardEvent).key === 'Enter') {
+				const indexAttr = item.getAttribute('data-index');
+				if (indexAttr !== null) {
+					openLightbox(parseInt(indexAttr));
+				}
+			}
+		});
+	});
+
+	closeBtn.addEventListener('click', closeLightbox);
+	prevBtn.addEventListener('click', (e) => {
+		e.stopPropagation();
+		showPrev();
+	});
+	nextBtn.addEventListener('click', (e) => {
+		e.stopPropagation();
+		showNext();
+	});
+
+	// Close on background click
+	lightbox.addEventListener('click', (e) => {
+		if (e.target === lightbox || (e.target as HTMLElement).classList.contains('lightbox-content')) {
+			closeLightbox();
+		}
+	});
+
+	// Keyboard navigation
+	document.addEventListener('keydown', (e) => {
+		if (lightbox.style.display === 'flex') {
+			if (e.key === 'Escape') closeLightbox();
+			else if (e.key === 'ArrowLeft') showPrev();
+			else if (e.key === 'ArrowRight') showNext();
+		}
+	});
+</script>
+
+<style>
+	.galeria-page {
+		padding-top: 88px; /* Offset for header navbar */
+		background-color: #050507;
+		min-height: 100vh;
+	}
+
+	.container {
+		max-width: 1000px;
+		margin: 0 auto;
+		padding: 0 2rem;
+	}
+
+	.gallery-hero {
+		padding: 5rem 0 3rem 0;
+		text-align: center;
+	}
+
+	.subtitle {
+		font-family: var(--font-secondary);
+		color: var(--color-gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.15em;
+		display: block;
+		margin-bottom: 0.75rem;
+	}
+
+	.title {
+		font-family: var(--font-primary);
+		font-size: 3rem;
+		font-weight: 800;
+		color: #ffffff;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+		margin: 0 0 1.5rem 0;
+	}
+
+	.description {
+		font-family: var(--font-secondary);
+		font-size: 1.05rem;
+		color: var(--text-secondary);
+		max-width: 700px;
+		margin: 0 auto;
+		line-height: 1.6;
+	}
+
+	/* Gallery Grid Section */
+	.gallery-section {
+		padding: 2rem 0 7rem 0;
+	}
+
+	.gallery-grid {
+		display: grid;
+		grid-template-columns: repeat(12, 1fr);
+		gap: 1.5rem;
+		width: 100%;
+	}
+
+	.gallery-item {
+		border-radius: 6px;
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		background-color: #0c0c10;
+		position: relative;
+		cursor: pointer;
+		box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+		transition: var(--transition-smooth);
+		outline: none;
+		display: block;
+	}
+
+	/* Spans on Desktop */
+	.gallery-item.span-12 {
+		grid-column: span 12;
+		height: 380px;
+	}
+	.gallery-item.span-8 {
+		grid-column: span 8;
+		height: 320px;
+	}
+	.gallery-item.span-6 {
+		grid-column: span 6;
+		height: 280px;
+	}
+	.gallery-item.span-4 {
+		grid-column: span 4;
+		height: 240px;
+	}
+
+	.gallery-item img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: var(--transition-smooth);
+	}
+
+	.item-overlay {
+		position: absolute;
+		inset: 0;
+		background: rgba(5, 5, 7, 0.5);
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
+		opacity: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: var(--transition-quick);
+	}
+
+	.zoom-icon {
+		width: 32px;
+		height: 32px;
+		color: var(--color-gold);
+		transform: scale(0.8);
+		transition: var(--transition-smooth);
+	}
+
+	.gallery-item:hover, .gallery-item:focus {
+		transform: translateY(-6px);
+		border-color: var(--color-gold);
+		box-shadow: 0 20px 40px rgba(226, 162, 40, 0.12), 0 0 20px rgba(226, 162, 40, 0.05);
+	}
+
+	.gallery-item:hover img, .gallery-item:focus img {
+		transform: scale(1.03);
+	}
+
+	.gallery-item:hover .item-overlay, .gallery-item:focus .item-overlay {
+		opacity: 1;
+	}
+
+	.gallery-item:hover .zoom-icon, .gallery-item:focus .zoom-icon {
+		transform: scale(1);
+	}
+
+	/* Lightbox Fullscreen styling */
+	.gallery-lightbox {
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		background: rgba(5, 5, 7, 0.98);
+		z-index: 500;
+		display: none; /* Controlled by JS */
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+	}
+
+	.lightbox-close {
+		position: absolute;
+		top: 1.5rem;
+		right: 1.5rem;
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		color: #ffffff;
+		font-size: 2rem;
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: var(--transition-quick);
+		z-index: 20;
+		line-height: 1;
+	}
+
+	.lightbox-close:hover {
+		background: var(--color-gold);
+		color: #050507;
+		transform: scale(1.08);
+	}
+
+	.lightbox-arrow {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		background: rgba(13, 13, 18, 0.8);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		color: #ffffff;
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: var(--transition-smooth);
+		z-index: 10;
+		box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+	}
+
+	.lightbox-arrow svg {
+		width: 22px;
+		height: 22px;
+	}
+
+	.lightbox-arrow:hover {
+		background: var(--color-gold);
+		color: #050507;
+		border-color: var(--color-gold);
+		box-shadow: 0 0 20px rgba(226, 162, 40, 0.5);
+	}
+
+	.lightbox-arrow.prev {
+		left: 2rem;
+	}
+
+	.lightbox-arrow.next {
+		right: 2rem;
+	}
+
+	.lightbox-content {
+		max-width: calc(100% - 16rem);
+		max-height: calc(100% - 8rem);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.lightbox-content img {
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+		border-radius: 6px;
+		box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+		user-select: none;
+		transition: opacity 0.15s ease;
+	}
+
+	.lightbox-counter {
+		position: absolute;
+		bottom: 2rem;
+		left: 50%;
+		transform: translateX(-50%);
+		font-family: var(--font-primary);
+		color: rgba(255, 255, 255, 0.6);
+		font-size: 0.95rem;
+		font-weight: 700;
+		background: rgba(255, 255, 255, 0.05);
+		padding: 0.4rem 1rem;
+		border-radius: 20px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	/* Responsive grid scaling */
+	@media (max-width: 992px) {
+		.gallery-grid {
+			gap: 1.25rem;
+		}
+
+		/* Convert spans to fit a 2-column flow on tablet */
+		.gallery-item.span-12 {
+			grid-column: span 12;
+			height: 320px;
+		}
+		.gallery-item.span-8, 
+		.gallery-item.span-6, 
+		.gallery-item.span-4 {
+			grid-column: span 6;
+			height: 250px;
+		}
+
+		.lightbox-content {
+			max-width: calc(100% - 10rem);
+		}
+	}
+
+	@media (max-width: 768px) {
+		.title {
+			font-size: 2.5rem;
+		}
+
+		.lightbox-arrow {
+			width: 44px;
+			height: 44px;
+		}
+
+		.lightbox-arrow.prev {
+			left: 1rem;
+		}
+
+		.lightbox-arrow.next {
+			right: 1rem;
+		}
+
+		.lightbox-content {
+			max-width: calc(100% - 2rem);
+			max-height: calc(100% - 10rem);
+		}
+	}
+
+	@media (max-width: 576px) {
+		.gallery-grid {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+
+		/* Full width on mobile */
+		.gallery-item.span-12,
+		.gallery-item.span-8, 
+		.gallery-item.span-6, 
+		.gallery-item.span-4 {
+			grid-column: span 1;
+			height: 220px;
+		}
+
+		.gallery-hero {
+			padding: 4rem 0 2rem 0;
+		}
+
+		.title {
+			font-size: 2.2rem;
+		}
+	}
+</style>
